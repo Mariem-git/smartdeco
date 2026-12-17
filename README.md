@@ -1,5 +1,7 @@
 # SmartDeco — décoration d'intérieur assistée par IA (Django)
 
+**Fondatrice : Mariem Louati**
+
 Projet universitaire. Le client photographie sa pièce, indique un budget en dinars et un style. SmartDeco analyse la photo, propose une palette, recolore les murs et le sol, sélectionne de **vrais produits du catalogue sans dépasser le budget**, puis un architecte d'intérieur peut valider et ajuster la proposition. Un agent conseiller en conversation crée le projet avec le client.
 
 ## Technologies
