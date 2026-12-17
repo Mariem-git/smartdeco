@@ -1,0 +1,11 @@
+.env
+__pycache__/
+*.pyc
+staticfiles/
+media/
+.pytest_cache/
+dump.rdb
+*.mo
+.venv/
+venv/
+.ruff_cache/

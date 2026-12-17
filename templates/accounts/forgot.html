@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% trans "Mot de passe oublié" %}{% endblock %}
+{% block content %}
+<div class="auth card">
+  <h1>{% trans "Mot de passe oublié" %}</h1>
+  <p class="muted">{% trans "Indiquez votre adresse : vous recevrez un lien valable une heure pour choisir un nouveau mot de passe." %}</p>
+  <form method="post">{% csrf_token %}
+    <div class="field"><label for="email">{% trans "Adresse e-mail" %}</label><input id="email" type="email" name="email" required></div>
+    <button class="btn" type="submit">{% trans "Envoyer le lien" %}</button>
+  </form>
+</div>
+{% endblock %}

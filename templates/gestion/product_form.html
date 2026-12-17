@@ -1,0 +1,33 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% if p %}{{ p.name }}{% else %}{% trans "Nouveau produit" %}{% endif %}{% endblock %}
+{% block content %}
+<p><a href="{% url 'gestion:products' %}">← {% trans "Catalogue" %}</a></p>
+<h1>{% if p %}{{ p.name }}{% else %}{% trans "Nouveau produit" %}{% endif %}</h1>
+<form method="post" class="card">{% csrf_token %}
+  <div class="grid g2">
+    <div class="field"><label for="name">{% trans "Nom" %}</label><input id="name" name="name" value="{{ p.name|default:'' }}" required maxlength="160"></div>
+    <div class="field"><label for="category">{% trans "Catégorie" %}</label><select id="category" name="category" required>{% for c in categories %}<option value="{{ c.id }}" {% if p.category_id == c.id %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="price">{% trans "Prix (DT)" %}</label><input id="price" type="number" min="0" name="price" value="{{ p.price|default:'' }}" required></div>
+    <div class="field"><label for="stock">{% trans "Stock" %}</label><input id="stock" type="number" min="0" name="stock" value="{{ p.stock|default:0 }}"></div>
+  </div>
+  <div class="grid g3">
+    <div class="field"><label for="width_cm">{% trans "Largeur (cm)" %}</label><input id="width_cm" type="number" min="0" name="width_cm" value="{{ p.width_cm|default:'' }}"></div>
+    <div class="field"><label for="depth_cm">{% trans "Profondeur (cm)" %}</label><input id="depth_cm" type="number" min="0" name="depth_cm" value="{{ p.depth_cm|default:'' }}"></div>
+    <div class="field"><label for="height_cm">{% trans "Hauteur (cm)" %}</label><input id="height_cm" type="number" min="0" name="height_cm" value="{{ p.height_cm|default:'' }}"></div>
+    <div class="field"><label for="material">{% trans "Matière" %}</label><input id="material" name="material" value="{{ p.material|default:'' }}"></div>
+    <div class="field"><label for="color">{% trans "Couleur" %}</label><input id="color" name="color" value="{{ p.color|default:'' }}"></div>
+    <div class="field"><label for="color_hex">{% trans "Code couleur" %}</label><input id="color_hex" name="color_hex" value="{{ p.color_hex|default:'' }}" pattern="#[0-9A-Fa-f]{6}" placeholder="#D9C7A7"></div>
+  </div>
+  <div class="grid g2">
+    <div class="field"><label for="supplier">{% trans "Fournisseur" %}</label><input id="supplier" name="supplier" value="{{ p.supplier|default:'' }}"></div>
+    <div class="field"><label for="buy_url">{% trans "Lien d'achat" %}</label><input id="buy_url" type="url" name="buy_url" value="{{ p.buy_url|default:'' }}"></div>
+  </div>
+  <div class="field"><label for="description">{% trans "Description" %}</label><textarea id="description" name="description">{{ p.description|default:'' }}</textarea></div>
+  <div class="field"><label for="images">{% trans "Images (une URL par ligne)" %}</label><textarea id="images" name="images" rows="3">{{ p.images|join:"
+" }}</textarea></div>
+  <div class="field"><label>{% trans "Styles" %}</label><div class="chips">{% for s in styles %}<label><input type="checkbox" name="styles" value="{{ s.id }}" {% if s.id in selected %}checked{% endif %}> {{ s.name }}</label>{% endfor %}</div></div>
+  <label class="check"><input type="checkbox" name="active" value="1" {% if not p or p.active %}checked{% endif %}> {% trans "Actif (visible et recommandable)" %}</label>
+  <button class="btn" type="submit" style="margin-top:12px">{% trans "Enregistrer" %}</button>
+  {% if p %}<span class="small muted">{% if p.embedding is None %}{% trans "Embedding manquant : il sera calculé en arrière-plan." %}{% else %}{% trans "Embedding à jour." %}{% endif %}</span>{% endif %}
+</form>
+{% endblock %}

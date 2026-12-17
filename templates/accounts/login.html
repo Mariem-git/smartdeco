@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% trans "Connexion" %}{% endblock %}
+{% block content %}
+<div class="auth card">
+  <h1>{% trans "Connexion" %}</h1>
+  <form method="post">{% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <div class="field"><label for="email">{% trans "Adresse e-mail" %}</label><input id="email" type="email" name="email" value="{{ email }}" required autocomplete="email" autofocus></div>
+    <div class="field"><label for="password">{% trans "Mot de passe" %}</label><input id="password" type="password" name="password" required autocomplete="current-password"></div>
+    <button class="btn" type="submit" style="width:100%">{% trans "Se connecter" %}</button>
+  </form>
+  {% if GOOGLE_LOGIN_ENABLED %}<hr><a class="btn secondary" style="width:100%" href="{% url 'accounts:google' %}">{% trans "Continuer avec Google" %}</a>{% endif %}
+  <hr>
+  <p class="small"><a href="{% url 'accounts:forgot' %}">{% trans "Mot de passe oublié ?" %}</a></p>
+  <p class="small">{% trans "Pas encore de compte ?" %} <a href="{% url 'accounts:register' %}">{% trans "Créer un compte" %}</a></p>
+</div>
+{% endblock %}

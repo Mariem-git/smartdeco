@@ -1,0 +1,14 @@
+{% load i18n %}
+<div class="grid g2">
+  <div class="field"><label for="name">{% trans "Nom du projet" %}</label><input id="name" name="name" value="{{ v.name|default:'' }}" required maxlength="120" placeholder="{% trans 'ex. Salon cosy' %}"></div>
+  <div class="field"><label for="budget">{% trans "Budget (DT)" %}</label><input id="budget" type="number" min="1" name="budget" value="{{ v.budget|default:'' }}" required></div>
+  <div class="field"><label for="room_type">{% trans "Type de pièce" %} <span class="hint">({% trans "détecté sur la photo si vide" %})</span></label>
+    <select id="room_type" name="room_type"><option value="">—</option>{% for r in rooms %}<option value="{{ r }}" {% if v.room_type == r %}selected{% endif %}>{{ r|capfirst }}</option>{% endfor %}</select></div>
+  <div class="field"><label for="style">{% trans "Ambiance / style" %}</label>
+    <select id="style" name="style"><option value="">—</option>{% for s in styles %}<option value="{{ s.name }}" {% if v.style == s.name %}selected{% endif %}>{{ s.name|capfirst }}</option>{% endfor %}</select></div>
+  <div class="field"><label for="surface">{% trans "Surface (m²)" %} <span class="hint">({% trans "optionnel" %})</span></label><input id="surface" type="number" min="1" max="500" step="0.5" name="surface" value="{{ v.surface|default:''|stringformat:'s' }}"></div>
+  <div class="field"><label for="keep_furniture">{% trans "Meubles à conserver" %} <span class="hint">({% trans "séparés par des virgules" %})</span></label><input id="keep_furniture" name="keep_furniture" value="{{ v.keep_furniture|join:', ' }}"></div>
+  <div class="field"><label for="liked_colors">{% trans "Couleurs aimées" %}</label><input id="liked_colors" name="liked_colors" value="{{ v.liked_colors|join:', ' }}" placeholder="{% trans 'ex. beige, sauge' %}"></div>
+  <div class="field"><label for="avoid_colors">{% trans "Couleurs à éviter" %}</label><input id="avoid_colors" name="avoid_colors" value="{{ v.avoid_colors|join:', ' }}" placeholder="{% trans 'ex. rouge' %}"></div>
+</div>
+<div class="field"><label for="wishes">{% trans "Vos souhaits" %}</label><textarea id="wishes" name="wishes" maxlength="2000" placeholder="{% trans 'ex. une ambiance chaleureuse, plus de rangements, garder le canapé' %}">{{ v.wishes|default:'' }}</textarea></div>

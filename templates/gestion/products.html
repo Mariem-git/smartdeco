@@ -1,0 +1,36 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% trans "Catalogue" %}{% endblock %}
+{% block content %}
+<div class="row between"><h1>{% trans "Gestion du catalogue" %}</h1><a class="btn" href="{% url 'gestion:product_new' %}">+ {% trans "Nouveau produit" %}</a></div>
+<div class="layout">
+  <div>
+    <form method="get" class="row" style="margin-bottom:12px"><input type="search" name="q" value="{{ q }}" placeholder="{% trans 'Nom ou fournisseur' %}" style="max-width:260px">
+      <select name="categorie" style="max-width:200px"><option value="">{% trans "Toutes catégories" %}</option>{% for c in categories %}<option value="{{ c.id }}" {% if request.GET.categorie == c.id|stringformat:'s' %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select>
+      <button class="btn secondary">{% trans "Filtrer" %}</button></form>
+    <div class="card" style="padding:0;overflow-x:auto"><table>
+      <thead><tr><th>{% trans "Produit" %}</th><th>{% trans "Catégorie" %}</th><th class="num">{% trans "Prix" %}</th><th class="num">{% trans "Stock" %}</th><th>{% trans "État" %}</th></tr></thead>
+      <tbody>{% for p in page.object_list %}<tr>
+        <td><span class="swatch" style="background:{{ p.color_hex|default:'#eee' }}"></span> <a href="{% url 'gestion:product_edit' p.id %}">{{ p.name }}</a><div class="small muted">{{ p.supplier }}</div></td>
+        <td class="small">{{ p.category.name }}</td><td class="num">{{ p.price }} DT</td><td class="num">{{ p.stock }}</td>
+        <td>{% if p.active %}<span class="badge ok">{% trans "Actif" %}</span>{% else %}<span class="badge grey">{% trans "Désactivé" %}</span>{% endif %}
+          {% if p.embedding is None %}<span class="badge warn" title="{% trans 'Embedding manquant' %}">IA</span>{% endif %}</td></tr>
+      {% empty %}<tr><td colspan="5" class="muted">{% trans "Aucun produit." %}</td></tr>{% endfor %}</tbody></table></div>
+    {% if page.has_other_pages %}<div class="pager">{% if page.has_previous %}<a class="btn small secondary" href="?q={{ q }}&page={{ page.previous_page_number }}">‹</a>{% endif %}<span class="muted">{{ page.number }} / {{ page.paginator.num_pages }}</span>{% if page.has_next %}<a class="btn small secondary" href="?q={{ q }}&page={{ page.next_page_number }}">›</a>{% endif %}</div>{% endif %}
+  </div>
+  <aside class="stack">
+    <form method="post" action="{% url 'gestion:product_import' %}" enctype="multipart/form-data" class="card">{% csrf_token %}
+      <h2>{% trans "Import CSV" %}</h2>
+      <p class="small muted">{% trans "Colonnes" %} : <code style="word-break:break-all">{{ csv_columns }}</code>. {% trans "Images et styles séparés par « ; »." %}</p>
+      <input type="file" name="file" accept=".csv,text/csv" required><button class="btn secondary" style="margin-top:8px">{% trans "Importer" %}</button></form>
+    <div class="card"><h2>{% trans "Recherche sémantique" %}</h2>
+      <p class="small">{{ missing_embeddings }} {% trans "produit(s) sans embedding." %}</p>
+      <form method="post" action="{% url 'gestion:embeddings' %}">{% csrf_token %}<button class="btn secondary small">{% trans "Calculer les embeddings manquants" %}</button></form></div>
+    <div class="card"><h2>{% trans "Catégories et styles" %}</h2>
+      <p class="small">{% for c in categories %}<span class="badge">{{ c.name }}</span> {% endfor %}</p>
+      <form method="post" action="{% url 'gestion:taxonomy' %}" class="row">{% csrf_token %}<input type="hidden" name="kind" value="category"><input name="name" required placeholder="{% trans 'Nouvelle catégorie' %}" style="flex:1"><button class="btn small secondary">+</button></form>
+      <p class="small" style="margin-top:12px">{% for s in styles %}<span class="badge">{{ s.name }}</span> {% endfor %}</p>
+      <form method="post" action="{% url 'gestion:taxonomy' %}" class="row">{% csrf_token %}<input type="hidden" name="kind" value="style"><input name="name" required placeholder="{% trans 'Nouveau style' %}" style="flex:1"><button class="btn small secondary">+</button></form>
+    </div>
+  </aside>
+</div>
+{% endblock %}

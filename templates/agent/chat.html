@@ -1,0 +1,35 @@
+{% extends "base.html" %}{% load i18n static %}
+{% block title %}{% trans "Assistant" %}{% endblock %}
+{% block content %}
+<div class="chat" id="chat" data-visitor="{{ is_visitor|yesno:'1,0' }}" data-project-id="{{ project_id }}" data-conversation-id="{{ conversation_id }}">
+  <aside class="card">
+    <button class="btn" type="button" data-new style="width:100%;margin-bottom:10px" data-testid="new-conversation">+ {% trans "Nouvelle conversation" %}</button>
+    {% if is_visitor %}
+      <p class="small muted">{% blocktrans %}Mode visiteur : l'assistant conseille et cherche dans le catalogue ({{ visitor_limit }} messages par jour). Créez un compte gratuit pour enregistrer un projet.{% endblocktrans %}</p>
+      <a class="btn secondary small" href="{% url 'accounts:register' %}">{% trans "Créer un compte" %}</a>
+    {% else %}
+      <p class="small muted" style="margin:4px 0">{% trans "Historique" %}</p>
+      <div data-history></div>
+    {% endif %}
+  </aside>
+  <section class="card panel">
+    <div class="row between" style="padding:12px 16px;border-bottom:1px solid var(--line)">
+      <div><strong>{% trans "Agent conseiller SmartDeco" %}</strong> <span class="small muted" data-questions></span></div>
+      <div class="row small">
+        <a data-project-link hidden class="btn small secondary"></a>
+        {% if not is_visitor %}<span class="stars" data-stars title="{% trans 'Notez cette conversation' %}">{% for i in "12345" %}<button type="button" data-star="{{ i }}" aria-label="{{ i }}/5">★</button>{% endfor %}</span>{% endif %}
+      </div>
+    </div>
+    <div class="msgs" data-msgs aria-live="polite">
+      <div class="msg agent">{% trans "Bonjour ! Décrivez la pièce que vous voulez transformer : type de pièce, budget en dinars, ambiance souhaitée. Vous pouvez aussi joindre une photo." %}</div>
+    </div>
+    <form class="send" data-send>
+      {% if not is_visitor %}<label class="btn secondary small" title="{% trans 'Joindre une photo' %}" style="margin:0">📷<input type="file" name="photo" accept="image/jpeg,image/png,image/webp" hidden></label>{% endif %}
+      <textarea name="content" rows="1" placeholder="{% trans 'ex. Je veux un salon chaleureux pour 2500 DT' %}" aria-label="{% trans 'Votre message' %}"></textarea>
+      <button class="btn" type="submit">{% trans "Envoyer" %}</button>
+    </form>
+    <div class="small muted" data-photo-name style="padding:0 14px 10px" hidden></div>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/chat.js' %}"></script>{% endblock %}

@@ -1,0 +1,8 @@
+{% load i18n deco %}<table>
+  <thead><tr><th>{% trans "Indicateur" %}</th><th class="num">{% trans "Valeur" %}</th><th class="num">{% trans "Objectif" %}</th><th class="num">{% trans "Échantillon" %}</th><th>{% trans "Source" %}</th></tr></thead>
+  <tbody>{% for r in rows %}<tr data-testid="indicator-{{ r.key }}">
+    <td>{% trans r.label %}</td>
+    <td class="num"><strong>{{ r.value|unit:r.unit }}</strong> {% if r.met is True %}<span class="badge ok">✓</span>{% elif r.met is False %}<span class="badge err">✕</span>{% endif %}</td>
+    <td class="num small muted">{{ r.target.0 }} {{ r.target.1 }}{% if r.unit %} {{ r.unit }}{% endif %}</td>
+    <td class="num small muted">{{ r.sample }}</td><td class="small muted">{% trans r.source %}</td></tr>{% endfor %}</tbody>
+</table>

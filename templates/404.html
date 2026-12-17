@@ -1,0 +1,3 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}404{% endblock %}
+{% block content %}<div class="card empty"><h1>404</h1><p>{% if "404" == "404" %}{% trans "Page introuvable." %}{% else %}{% trans "Vous n'avez pas accès à cette page." %}{% endif %}</p><a class="btn" href="{% url 'core:home' %}">{% trans "Retour à l'accueil" %}</a></div>{% endblock %}

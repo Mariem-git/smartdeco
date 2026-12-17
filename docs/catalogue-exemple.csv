@@ -1,0 +1,4 @@
+name,description,price,width_cm,depth_cm,height_cm,material,color,color_hex,stock,supplier,buy_url,images,category,styles
+Canapé 3 places Lina,Canapé bouclé confortable,1890,210,90,82,tissu bouclé,beige,#D9C7A7,12,Démo Mobilier,https://example.com/canape-lina,https://example.com/img/lina.jpg,Canapés,chaleureux;scandinave
+Fauteuil rotin Djerba,Fauteuil artisanal en rotin,420,75,70,85,rotin,bois clair,#C8A27A,20,Artisans du Sud,https://example.com/fauteuil-djerba,,Fauteuils,bohème;tunisien
+Tapis berbère Atlas,Tapis en laine tissé main,520,200,140,1,laine,crème,#F2E8D5,8,Tapis & Co,https://example.com/tapis-atlas,,Tapis,bohème;naturel

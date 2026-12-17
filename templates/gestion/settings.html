@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% load i18n deco %}
+{% block title %}{% trans "Paramètres IA" %}{% endblock %}
+{% block content %}
+<h1>{% trans "Paramètres IA" %}</h1>
+<div class="layout">
+  <form method="post" class="card">{% csrf_token %}
+    <div class="field"><label for="llm_model">{% trans "Modèle de langage" %}</label><input id="llm_model" name="llm_model" value="{{ s.llm_model }}"></div>
+    <div class="grid g3">
+      <div class="field"><label for="d">{% trans "Brouillons par jour et par client" %}</label><input id="d" type="number" min="0" name="drafts_per_day" value="{{ s.drafts_per_day }}"></div>
+      <div class="field"><label for="a">{% trans "Messages à l'agent par jour" %}</label><input id="a" type="number" min="0" name="agent_messages_per_day" value="{{ s.agent_messages_per_day }}"></div>
+      <div class="field"><label for="v">{% trans "Messages visiteur par jour" %}</label><input id="v" type="number" min="0" name="visitor_messages_per_day" value="{{ s.visitor_messages_per_day }}"></div>
+    </div>
+    <label class="check"><input type="checkbox" name="render_enabled" value="1" {% if s.render_enabled %}checked{% endif %}> {% trans "Activer le rendu complet par IA générative (Stable Diffusion + ControlNet, plus lent et plus coûteux)" %}</label>
+    <div class="field" style="margin-top:12px"><label for="p">{% trans "Consignes supplémentaires pour l'agent" %}</label><textarea id="p" name="agent_system_prompt" rows="6" maxlength="8000">{{ s.agent_system_prompt }}</textarea>
+      <p class="hint">{% trans "Ajoutées à la fin de la consigne système. Les règles de sécurité (budget, produits réels, confirmation) restent prioritaires." %}</p></div>
+    <button class="btn" type="submit">{% trans "Enregistrer" %}</button>
+  </form>
+  <aside class="card"><h2>{% trans "Tâches IA récentes" %}</h2>
+    <table class="small">{% for j in jobs %}<tr><td>#{{ j.id }} {{ j.type }}<div class="muted">{{ j.project.name|truncatechars:24 }}</div></td><td><span class="badge {{ j.status|status_class }}">{{ j.status }}</span></td><td class="num">{% if j.duration_ms %}{% widthratio j.duration_ms 1000 1 %} s{% endif %}</td></tr>{% empty %}<tr><td class="muted">{% trans "Aucune." %}</td></tr>{% endfor %}</table></aside>
+</div>
+{% endblock %}

@@ -1,0 +1,8 @@
+.git
+.env
+**/__pycache__
+**/*.pyc
+staticfiles
+media
+.pytest_cache
+dump.rdb

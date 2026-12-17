@@ -1,0 +1,34 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% trans "Catalogue" %}{% endblock %}
+{% block content %}
+<div class="row between"><h1>{% trans "Catalogue" %}</h1><span class="muted">{% blocktrans count n=total %}{{ n }} produit{% plural %}{{ n }} produits{% endblocktrans %}</span></div>
+<div class="layout" style="grid-template-columns:260px minmax(0,1fr)">
+  <form method="get" class="card filters">
+    <div class="field"><label for="q">{% trans "Recherche" %}</label><input id="q" type="search" name="q" value="{{ f.q }}" placeholder="{% trans 'ex. table basse bois clair' %}"></div>
+    <div class="field"><label for="category">{% trans "Catégorie" %}</label><select id="category" name="category"><option value="">{% trans "Toutes" %}</option>
+      {% for c in categories %}<option value="{{ c.id }}" {% if f.category == c.id|stringformat:'s' %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="style">{% trans "Style" %}</label><select id="style" name="style"><option value="">{% trans "Tous" %}</option>
+      {% for s in styles %}<option value="{{ s.name }}" {% if f.style == s.name %}selected{% endif %}>{{ s.name|capfirst }}</option>{% endfor %}</select></div>
+    <div class="grid g2" style="gap:8px">
+      <div class="field"><label for="min_price">{% trans "Prix min" %}</label><input id="min_price" type="number" min="0" name="min_price" value="{{ f.min_price }}"></div>
+      <div class="field"><label for="max_price">{% trans "Prix max" %}</label><input id="max_price" type="number" min="0" name="max_price" value="{{ f.max_price }}"></div>
+      <div class="field"><label for="max_width">{% trans "Largeur max (cm)" %}</label><input id="max_width" type="number" min="0" name="max_width" value="{{ f.max_width }}"></div>
+      <div class="field"><label for="max_depth">{% trans "Profondeur max (cm)" %}</label><input id="max_depth" type="number" min="0" name="max_depth" value="{{ f.max_depth }}"></div>
+    </div>
+    <div class="field"><label for="color">{% trans "Couleur" %}</label><input id="color" name="color" value="{{ f.color }}"></div>
+    <div class="field"><label for="material">{% trans "Matière" %}</label><input id="material" name="material" value="{{ f.material }}"></div>
+    <label class="check"><input type="checkbox" name="in_stock" value="1" {% if f.in_stock %}checked{% endif %}> {% trans "En stock uniquement" %}</label>
+    <div class="row" style="margin-top:12px"><button class="btn" type="submit">{% trans "Filtrer" %}</button><a class="btn ghost" href="{% url 'catalog:list' %}">{% trans "Réinitialiser" %}</a></div>
+  </form>
+  <div>
+    {% if page.object_list %}
+      <div class="grid g3">{% for p in page.object_list %}{% include "includes/product_card.html" %}{% endfor %}</div>
+      {% if page.has_other_pages %}<div class="pager">
+        {% if page.has_previous %}<a class="btn small secondary" href="?{{ query }}&page={{ page.previous_page_number }}">‹</a>{% endif %}
+        <span class="muted">{{ page.number }} / {{ page.paginator.num_pages }}</span>
+        {% if page.has_next %}<a class="btn small secondary" href="?{{ query }}&page={{ page.next_page_number }}">›</a>{% endif %}
+      </div>{% endif %}
+    {% else %}<div class="card empty">{% trans "Aucun produit ne correspond à ces critères." %}</div>{% endif %}
+  </div>
+</div>
+{% endblock %}

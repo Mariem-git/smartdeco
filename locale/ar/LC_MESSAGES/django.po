@@ -1,0 +1,2249 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: SmartDeco 2.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-17 19:07+0100\n"
+"PO-Revision-Date: 2026-12-17 12:00+0100\n"
+"Last-Translator: Mariem Louati\n"
+"Language-Team: ar\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5;\n"
+
+#: smartdeco/accounts/services.py:27
+msgid " "
+msgstr " "
+
+#: smartdeco/accounts/services.py:36
+msgid "Nom et e-mail obligatoires"
+msgstr "الاسم والبريد الإلكتروني إلزاميان"
+
+#: smartdeco/accounts/services.py:38 smartdeco/accounts/services.py:204
+msgid "Rôle invalide"
+msgstr "دور غير صالح"
+
+#: smartdeco/accounts/services.py:40
+msgid "Un compte existe déjà avec cet e-mail"
+msgstr "يوجد حساب بهذا البريد الإلكتروني"
+
+#: smartdeco/accounts/services.py:57 smartdeco/accounts/services.py:88
+#: smartdeco/accounts/services.py:91
+msgid "Lien invalide ou expiré"
+msgstr "رابط غير صالح أو منتهي الصلاحية"
+
+#: smartdeco/accounts/services.py:60 smartdeco/accounts/services.py:182
+#: smartdeco/accounts/services.py:195
+msgid "Compte introuvable"
+msgstr "الحساب غير موجود"
+
+#: smartdeco/accounts/services.py:69
+msgid "E-mail ou mot de passe incorrect"
+msgstr "البريد الإلكتروني أو كلمة المرور غير صحيحة"
+
+#: smartdeco/accounts/services.py:71 smartdeco/accounts/services.py:131
+msgid "Compte suspendu"
+msgstr "الحساب موقوف"
+
+#: smartdeco/accounts/services.py:73
+msgid "Confirmez d'abord votre adresse e-mail"
+msgstr "يرجى تأكيد بريدك الإلكتروني أولاً"
+
+#: smartdeco/accounts/services.py:105 smartdeco/accounts/services.py:112
+msgid "Connexion Google non configurée"
+msgstr "تسجيل الدخول عبر Google غير مُعدّ"
+
+#: smartdeco/accounts/services.py:117 smartdeco/accounts/views.py:125
+msgid "Échec de la connexion Google"
+msgstr "فشل تسجيل الدخول عبر Google"
+
+#: smartdeco/accounts/services.py:120
+msgid "Adresse Google non vérifiée"
+msgstr "عنوان Google غير مُتحقَّق منه"
+
+#: smartdeco/accounts/services.py:154
+msgid "Mot de passe actuel incorrect"
+msgstr "كلمة المرور الحالية غير صحيحة"
+
+#: smartdeco/accounts/services.py:179 smartdeco/agent/services.py:43
+#: smartdeco/core/access.py:28 smartdeco/core/access.py:39
+#: smartdeco/core/apiviews.py:53 smartdeco/core/apiviews.py:135
+#: smartdeco/proposals/services.py:161
+msgid "Accès refusé"
+msgstr "تم رفض الوصول"
+
+#: smartdeco/accounts/services.py:192 smartdeco/accounts/services.py:214
+#: smartdeco/dashboard/services.py:26
+msgid "Réservé à l'administrateur"
+msgstr "مخصص للمسؤول"
+
+#: smartdeco/accounts/services.py:197
+msgid "Vous ne pouvez pas modifier votre propre compte ici"
+msgstr "لا يمكنك تعديل حسابك الخاص هنا"
+
+#: smartdeco/accounts/services.py:200
+msgid "Statut invalide"
+msgstr "حالة غير صالحة"
+
+#: smartdeco/accounts/services.py:217
+msgid "Architecte introuvable"
+msgstr "المهندس غير موجود"
+
+#: smartdeco/accounts/views.py:62 smartdeco/accounts/views.py:101
+msgid "Les deux mots de passe ne correspondent pas."
+msgstr "كلمتا المرور غير متطابقتين."
+
+#: smartdeco/accounts/views.py:74
+msgid ""
+"Votre profil d'architecte sera visible après validation par "
+"l'administrateur."
+msgstr "سيظهر ملفك كمهندس بعد موافقة المسؤول."
+
+#: smartdeco/accounts/views.py:76
+msgid "Compte créé. Ouvrez le lien reçu par e-mail pour l'activer."
+msgstr "تم إنشاء الحساب. افتح الرابط المرسل عبر البريد لتفعيله."
+
+#: smartdeco/accounts/views.py:84
+msgid "Adresse e-mail confirmée. Vous pouvez vous connecter."
+msgstr "تم تأكيد البريد الإلكتروني. يمكنك تسجيل الدخول."
+
+#: smartdeco/accounts/views.py:93
+msgid ""
+"Si un compte existe pour cette adresse, un lien de réinitialisation vient "
+"d'être envoyé."
+msgstr "إذا كان هناك حساب بهذا العنوان، فقد أُرسل رابط إعادة التعيين."
+
+#: smartdeco/accounts/views.py:108
+msgid "Mot de passe modifié. Vous pouvez vous connecter."
+msgstr "تم تغيير كلمة المرور. يمكنك تسجيل الدخول."
+
+#: smartdeco/accounts/views.py:147
+msgid "Saisissez votre adresse e-mail pour confirmer la suppression."
+msgstr "اكتب بريدك الإلكتروني لتأكيد الحذف."
+
+#: smartdeco/accounts/views.py:151
+msgid "Votre compte et vos données ont été supprimés."
+msgstr "تم حذف حسابك وبياناتك."
+
+#: smartdeco/accounts/views.py:173
+msgid "Modifications enregistrées."
+msgstr "تم حفظ التعديلات."
+
+#: smartdeco/agent/services.py:41
+msgid "Conversation introuvable"
+msgstr "المحادثة غير موجودة"
+
+#: smartdeco/agent/services.py:49
+msgid "L'agent conseiller est réservé aux clients"
+msgstr "المساعد مخصص للعملاء"
+
+#: smartdeco/agent/services.py:51
+msgid "Visiteur non identifié"
+msgstr "زائر غير معرّف"
+
+#: smartdeco/agent/services.py:74
+msgid "Note entre 1 et 5"
+msgstr "تقييم بين 1 و5"
+
+#: smartdeco/agent/services.py:117 smartdeco/agent/services.py:200
+msgid "Message vide"
+msgstr "رسالة فارغة"
+
+#: smartdeco/agent/services.py:203
+msgid "Message introuvable"
+msgstr "الرسالة غير موجودة"
+
+#: smartdeco/agent/tools.py:80
+msgid "surface hors limites"
+msgstr "المساحة خارج الحدود"
+
+#: smartdeco/agent/tools.py:147
+msgid "text obligatoire"
+msgstr "النص إلزامي"
+
+#: smartdeco/ai/llm.py:16
+msgid "Aucun modèle de langage configuré (LLM_API_KEY)"
+msgstr "لا يوجد نموذج لغوي مُعدّ (LLM_API_KEY)"
+
+#: smartdeco/ai/services.py:132
+msgid "Rendu complet non configuré (RENDER_API_URL)"
+msgstr "التصيير الكامل غير مُعدّ (RENDER_API_URL)"
+
+#: smartdeco/ai/storage.py:56
+msgid "Image trop lourde (12 Mo maximum)"
+msgstr "الصورة كبيرة جداً (12 ميغابايت كحد أقصى)"
+
+#: smartdeco/ai/storage.py:60
+msgid "Format d'image non pris en charge (JPEG, PNG, WebP)"
+msgstr "صيغة صورة غير مدعومة (JPEG وPNG وWebP)"
+
+#: smartdeco/ai/storage.py:65
+msgid "Fichier image illisible"
+msgstr "ملف صورة غير مقروء"
+
+#: smartdeco/catalog/services.py:164
+msgid "CSV illisible"
+msgstr "ملف CSV غير مقروء"
+
+#: smartdeco/core/access.py:26 smartdeco/dashboard/services.py:143
+msgid "Projet introuvable"
+msgstr "المشروع غير موجود"
+
+#: smartdeco/core/access.py:37 smartdeco/proposals/services.py:83
+#: smartdeco/proposals/services.py:159
+msgid "Proposition introuvable"
+msgstr "المقترح غير موجود"
+
+#: smartdeco/core/apiviews.py:62
+msgid "Pagination invalide"
+msgstr "ترقيم صفحات غير صالح"
+
+#: smartdeco/core/apiviews.py:139
+msgid "Seul le titulaire modifie son profil"
+msgstr "صاحب الحساب فقط يعدّل ملفه"
+
+#: smartdeco/core/apiviews.py:157
+msgid "Nom obligatoire"
+msgstr "الاسم إلزامي"
+
+#: smartdeco/core/apiviews.py:163
+msgid "Type inconnu"
+msgstr "نوع غير معروف"
+
+#: smartdeco/core/apiviews.py:180
+msgid "Nom, prix et catégorie obligatoires"
+msgstr "الاسم والسعر والفئة إلزامية"
+
+#: smartdeco/core/apiviews.py:202 smartdeco/projects/services.py:285
+msgid "Produit indisponible"
+msgstr "المنتج غير متوفر"
+
+#: smartdeco/core/apiviews.py:256
+msgid "Fichier manquant"
+msgstr "الملف مفقود"
+
+#: smartdeco/core/apiviews.py:318
+msgid "Indiquez au moins une zone à recolorer"
+msgstr "اختر منطقة واحدة على الأقل لإعادة تلوينها"
+
+#: smartdeco/core/context.py:8
+msgid "Une erreur est survenue."
+msgstr "حدث خطأ."
+
+#: smartdeco/core/context.py:8
+msgid "Confirmer cette action ?"
+msgstr "تأكيد هذا الإجراء؟"
+
+#: smartdeco/core/context.py:8
+msgid "Enregistré."
+msgstr "تم الحفظ."
+
+#: smartdeco/core/context.py:9
+msgid "La génération a échoué"
+msgstr "فشل الإنشاء"
+
+#: smartdeco/core/context.py:9
+msgid "L'assistant réfléchit…"
+msgstr "المساعد يفكّر…"
+
+#: smartdeco/core/context.py:9 templates/agent/chat.html:6
+msgid "Nouvelle conversation"
+msgstr "محادثة جديدة"
+
+#: smartdeco/core/context.py:10
+msgid "Corriger"
+msgstr "تصحيح"
+
+#: smartdeco/core/context.py:10
+msgid "Corrigez votre message :"
+msgstr "صحّح رسالتك:"
+
+#: smartdeco/core/context.py:10
+msgid "Lien copié dans le presse-papiers."
+msgstr "تم نسخ الرابط."
+
+#: smartdeco/core/context.py:11
+msgid "Aucun résultat"
+msgstr "لا نتائج"
+
+#: smartdeco/core/context.py:11
+msgid "Ajouter"
+msgstr "إضافة"
+
+#: smartdeco/core/context.py:11
+msgid "Retirer"
+msgstr "إزالة"
+
+#: smartdeco/core/context.py:11
+msgid "Merci pour votre note !"
+msgstr "شكراً على تقييمك!"
+
+#: smartdeco/core/context.py:12 templates/gestion/indicators.html:14
+msgid "Projet créé"
+msgstr "تم إنشاء المشروع"
+
+#: smartdeco/core/context.py:12
+msgid "Ouvrir"
+msgstr "فتح"
+
+#: smartdeco/core/context.py:12
+msgid "messages"
+msgstr "رسائل"
+
+#: smartdeco/core/context.py:12
+msgid "Supprimer cette conversation ?"
+msgstr "حذف هذه المحادثة؟"
+
+#: smartdeco/core/context.py:13
+msgid "Photo jointe"
+msgstr "صورة مرفقة"
+
+#: smartdeco/core/context.py:13
+msgid "Brouillon prêt !"
+msgstr "المسودة جاهزة!"
+
+#: smartdeco/core/context.py:13 templates/architect/project.html:45
+#: templates/architect/project.html:70 templates/projects/detail.html:122
+#: templates/projects/detail.html:171 templates/projects/share.html:21
+msgid "Total"
+msgstr "المجموع"
+
+#: smartdeco/core/context.py:13 templates/architect/project.html:70
+msgid "Reste"
+msgstr "المتبقي"
+
+#: smartdeco/core/i18n_extra.py:6
+msgid "Brouillon en cours"
+msgstr "المسودة قيد الإنشاء"
+
+#: smartdeco/core/i18n_extra.py:6
+msgid "Prêt"
+msgstr "جاهز"
+
+#: smartdeco/core/i18n_extra.py:6
+msgid "En révision"
+msgstr "قيد المراجعة"
+
+#: smartdeco/core/i18n_extra.py:6
+msgid "Proposition reçue"
+msgstr "تم استلام المقترح"
+
+#: smartdeco/core/i18n_extra.py:6
+msgid "Acceptée"
+msgstr "مقبول"
+
+#: smartdeco/core/i18n_extra.py:6
+msgid "Refusée"
+msgstr "مرفوض"
+
+#: smartdeco/core/i18n_extra.py:6
+msgid "Archivé"
+msgstr "مؤرشف"
+
+#: smartdeco/core/i18n_extra.py:8 templates/core/home.html:26
+#: templates/projects/detail.html:109
+msgid "Brouillon IA"
+msgstr "مسودة الذكاء الاصطناعي"
+
+#: smartdeco/core/i18n_extra.py:8
+msgid "En cours de révision"
+msgstr "قيد المراجعة"
+
+#: smartdeco/core/i18n_extra.py:8
+msgid "Envoyée"
+msgstr "مُرسل"
+
+#: smartdeco/core/i18n_extra.py:8
+msgid "Modification demandée"
+msgstr "طُلب تعديل"
+
+#: smartdeco/core/i18n_extra.py:10 templates/architect/project.html:8
+msgid "Client"
+msgstr "العميل"
+
+#: smartdeco/core/i18n_extra.py:10
+msgid "Architecte"
+msgstr "مهندس"
+
+#: smartdeco/core/i18n_extra.py:10
+msgid "Admin"
+msgstr "مسؤول"
+
+#: smartdeco/core/i18n_extra.py:10
+msgid "Email non vérifié"
+msgstr "البريد غير مُؤكَّد"
+
+#: smartdeco/core/i18n_extra.py:10 templates/gestion/products.html:15
+msgid "Actif"
+msgstr "نشط"
+
+#: smartdeco/core/i18n_extra.py:10
+msgid "Suspendu"
+msgstr "موقوف"
+
+#: smartdeco/core/i18n_extra.py:12
+msgid "Photo"
+msgstr "صورة"
+
+#: smartdeco/core/i18n_extra.py:12
+msgid "Version recolorée"
+msgstr "نسخة معاد تلوينها"
+
+#: smartdeco/core/i18n_extra.py:12
+msgid "Rendu complet"
+msgstr "تصيير كامل"
+
+#: smartdeco/core/i18n_extra.py:14
+msgid "Projets créés par l'agent sans correction manuelle"
+msgstr "مشاريع أنشأها المساعد دون تصحيح يدوي"
+
+#: smartdeco/core/i18n_extra.py:14
+msgid "Nombre moyen de questions posées"
+msgstr "متوسط عدد الأسئلة المطروحة"
+
+#: smartdeco/core/i18n_extra.py:15
+msgid "Produits cités qui existent dans le catalogue (avant contrôle)"
+msgstr "المنتجات المذكورة الموجودة في الكتالوج (قبل الفحص)"
+
+#: smartdeco/core/i18n_extra.py:15
+msgid "Budget respecté dans les recommandations"
+msgstr "احترام الميزانية في التوصيات"
+
+#: smartdeco/core/i18n_extra.py:16
+msgid "Satisfaction des clients sur la conversation"
+msgstr "رضا العملاء عن المحادثة"
+
+#: smartdeco/core/i18n_extra.py:16
+#| msgid "Temps d'un brouillon complet (95 % des cas)"
+msgid "Temps d'un brouillon complet (95e centile)"
+msgstr "زمن المسودة الكاملة (المئين 95)"
+
+#: smartdeco/core/i18n_extra.py:16 templates/gestion/dashboard.html:12
+msgid "Temps moyen d'un brouillon"
+msgstr "متوسط زمن المسودة"
+
+#: smartdeco/core/i18n_extra.py:17
+msgid "Brouillons notés positivement"
+msgstr "مسودات مُقيَّمة إيجابياً"
+
+#: smartdeco/core/i18n_extra.py:17
+msgid "Précision de la recommandation (top 5 pertinent)"
+msgstr "دقة التوصية (أفضل 5 مناسبة)"
+
+#: smartdeco/core/i18n_extra.py:17
+msgid "Projets créés par l'agent sans correction"
+msgstr "مشاريع أنشأها المساعد دون تصحيح"
+
+#: smartdeco/core/i18n_extra.py:18
+msgid "Propositions acceptées par les clients"
+msgstr "مقترحات قبلها العملاء"
+
+#: smartdeco/core/i18n_extra.py:18
+msgid "Taux d'échec des tâches IA"
+msgstr "نسبة فشل مهام الذكاء الاصطناعي"
+
+#: smartdeco/core/i18n_extra.py:19
+msgid "conversations"
+msgstr "المحادثات"
+
+#: smartdeco/core/i18n_extra.py:19
+msgid "messages de l'agent"
+msgstr "رسائل المساعد"
+
+#: smartdeco/core/i18n_extra.py:19
+msgid "brouillons IA"
+msgstr "مسودات الذكاء الاصطناعي"
+
+#: smartdeco/core/i18n_extra.py:19
+msgid "notes des clients"
+msgstr "تقييمات العملاء"
+
+#: smartdeco/core/i18n_extra.py:19
+msgid "tâches de génération"
+msgstr "مهام الإنشاء"
+
+#: smartdeco/core/i18n_extra.py:20
+msgid "pouces des clients"
+msgstr "إعجابات العملاء"
+
+#: smartdeco/core/i18n_extra.py:20
+msgid "réponses des clients"
+msgstr "ردود العملاء"
+
+#: smartdeco/core/i18n_extra.py:20
+msgid "commande eval_retrieval non lancée"
+msgstr "لم يُشغَّل الأمر eval_retrieval"
+
+#: smartdeco/dashboard/services.py:129
+msgid "Durée entre 1 et 365 jours"
+msgstr "مدة بين 1 و365 يوماً"
+
+#: smartdeco/dashboard/services.py:140
+msgid "Lien de partage invalide ou expiré"
+msgstr "رابط المشاركة غير صالح أو منتهي"
+
+#: smartdeco/dashboard/views.py:59
+msgid "Valeur numérique invalide"
+msgstr "قيمة رقمية غير صالحة"
+
+#: smartdeco/dashboard/views.py:63
+msgid "Nom et prix obligatoires"
+msgstr "الاسم والسعر إلزاميان"
+
+#: smartdeco/dashboard/views.py:79
+msgid "Produit enregistré."
+msgstr "تم حفظ المنتج."
+
+#: smartdeco/dashboard/views.py:90
+msgid "Choisissez un fichier CSV."
+msgstr "اختر ملف CSV."
+
+#: smartdeco/dashboard/views.py:93
+#, python-format
+msgid "Import terminé : %(c)s créés, %(u)s mis à jour, %(e)s erreurs."
+msgstr "انتهى الاستيراد: %(c)s جديد، %(u)s مُحدَّث، %(e)s أخطاء."
+
+#: smartdeco/dashboard/views.py:95
+#, python-format
+msgid "Ligne %(l)s : %(m)s"
+msgstr "السطر %(l)s: %(m)s"
+
+#: smartdeco/dashboard/views.py:108
+#, python-format
+msgid "Ajouté : %(n)s"
+msgstr "تمت الإضافة: %(n)s"
+
+#: smartdeco/dashboard/views.py:118
+msgid "Calcul des embeddings lancé en arrière-plan."
+msgstr "بدأ حساب التضمينات في الخلفية."
+
+#: smartdeco/dashboard/views.py:132
+msgid "Compte mis à jour."
+msgstr "تم تحديث الحساب."
+
+#: smartdeco/dashboard/views.py:143
+msgid "Architecte mis à jour."
+msgstr "تم تحديث المهندس."
+
+#: smartdeco/dashboard/views.py:157
+msgid "Paramètres enregistrés."
+msgstr "تم حفظ الإعدادات."
+
+#: smartdeco/projects/services.py:29
+msgid "Seuls les clients créent des projets"
+msgstr "العملاء فقط ينشئون المشاريع"
+
+#: smartdeco/projects/services.py:32
+msgid "Nom et budget obligatoires"
+msgstr "الاسم والميزانية إلزاميان"
+
+#: smartdeco/projects/services.py:34 smartdeco/projects/services.py:62
+msgid "Le budget doit être positif"
+msgstr "يجب أن تكون الميزانية موجبة"
+
+#: smartdeco/projects/services.py:60
+msgid "Projet dans la corbeille : restaurez-le d'abord"
+msgstr "المشروع في سلة المحذوفات: استعده أولاً"
+
+#: smartdeco/projects/services.py:139
+msgid ""
+"Acceptez l'utilisation de vos photos dans votre profil avant de téléverser "
+"une image."
+msgstr "وافق على استخدام صورك في ملفك الشخصي قبل رفع صورة."
+
+#: smartdeco/projects/services.py:158
+msgid "Projet clôturé"
+msgstr "المشروع مغلق"
+
+#: smartdeco/projects/services.py:176
+msgid "Le rendu complet n'est pas activé par l'administrateur"
+msgstr "التصيير الكامل غير مفعّل من قبل المسؤول"
+
+#: smartdeco/projects/services.py:178
+msgid "Ajoutez d'abord une photo"
+msgstr "أضف صورة أولاً"
+
+#: smartdeco/projects/services.py:188
+msgid "Tâche introuvable"
+msgstr "المهمة غير موجودة"
+
+#: smartdeco/projects/services.py:196 smartdeco/projects/services.py:218
+#: smartdeco/projects/services.py:245
+msgid "Image introuvable"
+msgstr "الصورة غير موجودة"
+
+#: smartdeco/projects/services.py:199
+msgid "Note invalide"
+msgstr "تقييم غير صالح"
+
+#: smartdeco/projects/services.py:222
+msgid "Image d'origine introuvable"
+msgstr "الصورة الأصلية غير موجودة"
+
+#: smartdeco/projects/services.py:227
+msgid "Zone inconnue"
+msgstr "منطقة غير معروفة"
+
+#: smartdeco/projects/services.py:230
+msgid "Couleur invalide"
+msgstr "لون غير صالح"
+
+#: smartdeco/projects/services.py:235
+msgid "Zone non détectée sur cette photo"
+msgstr "لم يتم اكتشاف المنطقة في هذه الصورة"
+
+#: smartdeco/projects/services.py:289
+msgid ""
+"La liste d'achat est figée ; seul le remplacement par une alternative est "
+"possible"
+msgstr "قائمة الشراء مجمّدة؛ يمكن فقط الاستبدال ببديل"
+
+#: smartdeco/projects/services.py:294
+msgid "Produit à remplacer introuvable"
+msgstr "المنتج المراد استبداله غير موجود"
+
+#: smartdeco/projects/services.py:308
+msgid "La liste d'achat est figée"
+msgstr "قائمة الشراء مجمّدة"
+
+#: smartdeco/projects/views.py:97
+msgid "Projet mis à jour."
+msgstr "تم تحديث المشروع."
+
+#: smartdeco/projects/views.py:100
+msgid "Projet archivé."
+msgstr "تمت أرشفة المشروع."
+
+#: smartdeco/projects/views.py:105
+msgid "Projet placé dans la corbeille pour 30 jours."
+msgstr "نُقل المشروع إلى سلة المحذوفات لمدة 30 يوماً."
+
+#: smartdeco/projects/views.py:109
+msgid "Projet restauré."
+msgstr "تمت استعادة المشروع."
+
+#: smartdeco/projects/views.py:112
+msgid "Projet supprimé définitivement."
+msgstr "تم حذف المشروع نهائياً."
+
+#: smartdeco/projects/views.py:116
+msgid "Projet dupliqué."
+msgstr "تم نسخ المشروع."
+
+#: smartdeco/proposals/services.py:56
+msgid "Cet architecte n'est pas disponible"
+msgstr "هذا المهندس غير متاح"
+
+#: smartdeco/proposals/services.py:61
+msgid ""
+"Aucun architecte disponible pour le moment. Le mode « Brouillon IA seul » "
+"reste disponible."
+msgstr ""
+"لا يوجد مهندس متاح حالياً. يبقى وضع «مسودة الذكاء الاصطناعي فقط» متاحاً."
+
+#: smartdeco/proposals/services.py:76
+msgid "Réservé aux architectes"
+msgstr "مخصص للمهندسين"
+
+#: smartdeco/proposals/services.py:98
+msgid "Seule une proposition en cours de révision est modifiable"
+msgstr "يمكن تعديل المقترح قيد المراجعة فقط"
+
+#: smartdeco/proposals/services.py:105
+msgid "Ligne de proposition invalide"
+msgstr "سطر مقترح غير صالح"
+
+#: smartdeco/proposals/services.py:107
+msgid "Quantité entre 1 et 99"
+msgstr "الكمية بين 1 و99"
+
+#: smartdeco/proposals/services.py:111
+msgid "Produit inconnu ou désactivé dans la proposition"
+msgstr "منتج غير معروف أو معطّل في المقترح"
+
+#: smartdeco/proposals/services.py:118
+msgid "Palette invalide"
+msgstr "لوحة ألوان غير صالحة"
+
+#: smartdeco/proposals/services.py:125
+msgid "Image inconnue"
+msgstr "صورة غير معروفة"
+
+#: smartdeco/proposals/services.py:143
+msgid "Cette proposition ne peut pas être envoyée"
+msgstr "لا يمكن إرسال هذا المقترح"
+
+#: smartdeco/proposals/services.py:146
+msgid "Le contrôle automatique a bloqué l'envoi"
+msgstr "منع الفحص التلقائي الإرسال"
+
+#: smartdeco/proposals/services.py:164
+msgid "Décision inconnue"
+msgstr "قرار غير معروف"
+
+#: smartdeco/proposals/services.py:166
+msgid "Cette proposition n'attend pas de réponse"
+msgstr "هذا المقترح لا ينتظر رداً"
+
+#: smartdeco/proposals/services.py:168
+msgid "Demandez un architecte pour modifier un brouillon IA"
+msgstr "اطلب مهندساً لتعديل مسودة الذكاء الاصطناعي"
+
+#: smartdeco/proposals/services.py:170
+msgid "Expliquez la modification souhaitée"
+msgstr "اشرح التعديل المطلوب"
+
+#: smartdeco/proposals/services.py:200
+msgid "L'administrateur a un accès en lecture seule"
+msgstr "للمسؤول صلاحية قراءة فقط"
+
+#: smartdeco/proposals/services.py:202
+msgid "Commentaire vide"
+msgstr "تعليق فارغ"
+
+#: smartdeco/proposals/services.py:209
+msgid "Seul un brouillon non envoyé peut être supprimé"
+msgstr "يمكن حذف المسودة غير المرسلة فقط"
+
+#: templates/403.html:3 templates/404.html:3
+msgid "Page introuvable."
+msgstr "الصفحة غير موجودة."
+
+#: templates/403.html:3 templates/404.html:3
+msgid "Vous n'avez pas accès à cette page."
+msgstr "ليس لديك صلاحية الوصول إلى هذه الصفحة."
+
+#: templates/403.html:3 templates/404.html:3
+msgid "Retour à l'accueil"
+msgstr "العودة إلى الرئيسية"
+
+#: templates/accounts/forgot.html:2 templates/accounts/forgot.html:5
+msgid "Mot de passe oublié"
+msgstr "نسيت كلمة المرور"
+
+#: templates/accounts/forgot.html:6
+msgid ""
+"Indiquez votre adresse : vous recevrez un lien valable une heure pour "
+"choisir un nouveau mot de passe."
+msgstr "أدخل بريدك: ستتلقى رابطاً صالحاً لمدة ساعة لاختيار كلمة مرور جديدة."
+
+#: templates/accounts/forgot.html:8 templates/accounts/login.html:8
+#: templates/accounts/profile.html:13 templates/accounts/register.html:13
+msgid "Adresse e-mail"
+msgstr "البريد الإلكتروني"
+
+#: templates/accounts/forgot.html:9
+msgid "Envoyer le lien"
+msgstr "إرسال الرابط"
+
+#: templates/accounts/login.html:2 templates/accounts/login.html:5
+#: templates/base.html:47
+msgid "Connexion"
+msgstr "تسجيل الدخول"
+
+#: templates/accounts/login.html:9 templates/accounts/profile.html:39
+#: templates/accounts/register.html:16 templates/accounts/reset.html:7
+msgid "Mot de passe"
+msgstr "كلمة المرور"
+
+#: templates/accounts/login.html:10 templates/accounts/register.html:29
+msgid "Se connecter"
+msgstr "دخول"
+
+#: templates/accounts/login.html:12 templates/accounts/register.html:28
+msgid "Continuer avec Google"
+msgstr "المتابعة باستخدام Google"
+
+#: templates/accounts/login.html:14
+msgid "Mot de passe oublié ?"
+msgstr "نسيت كلمة المرور؟"
+
+#: templates/accounts/login.html:15
+msgid "Pas encore de compte ?"
+msgstr "ليس لديك حساب بعد؟"
+
+#: templates/accounts/login.html:15 templates/accounts/register.html:2
+#: templates/accounts/register.html:5 templates/agent/chat.html:9
+#: templates/base.html:48
+msgid "Créer un compte"
+msgstr "إنشاء حساب"
+
+#: templates/accounts/profile.html:2 templates/accounts/profile.html:4
+msgid "Mon profil"
+msgstr "ملفي الشخصي"
+
+#: templates/accounts/profile.html:8
+msgid "Informations"
+msgstr "المعلومات"
+
+#: templates/accounts/profile.html:10 templates/accounts/register.html:12
+msgid "Nom complet"
+msgstr "الاسم الكامل"
+
+#: templates/accounts/profile.html:11 templates/accounts/register.html:14
+msgid "Ville"
+msgstr "المدينة"
+
+#: templates/accounts/profile.html:13 templates/gestion/users.html:9
+msgid "Rôle"
+msgstr "الدور"
+
+#: templates/accounts/profile.html:15
+msgid "Préférences de décoration"
+msgstr "تفضيلات الديكور"
+
+#: templates/accounts/profile.html:16
+msgid "Styles préférés"
+msgstr "الأنماط المفضلة"
+
+#: templates/accounts/profile.html:19
+msgid "Budget moyen (DT)"
+msgstr "الميزانية المتوسطة (د.ت)"
+
+#: templates/accounts/profile.html:20
+msgid "Couleurs favorites"
+msgstr "الألوان المفضلة"
+
+#: templates/accounts/profile.html:20
+msgid "noms ou codes #RRGGBB, séparés par des virgules"
+msgstr "أسماء أو رموز #RRGGBB مفصولة بفواصل"
+
+#: templates/accounts/profile.html:25
+msgid "Profil professionnel"
+msgstr "الملف المهني"
+
+#: templates/accounts/profile.html:26
+msgid "Validé par l'administrateur"
+msgstr "معتمد من المسؤول"
+
+#: templates/accounts/profile.html:26
+msgid "En attente de validation"
+msgstr "في انتظار الاعتماد"
+
+#: templates/accounts/profile.html:27 templates/accounts/register.html:22
+msgid "Présentation"
+msgstr "نبذة"
+
+#: templates/accounts/profile.html:28 templates/accounts/register.html:21
+msgid "Spécialités"
+msgstr "التخصصات"
+
+#: templates/accounts/profile.html:29
+msgid "Portfolio (liens, séparés par des virgules)"
+msgstr "معرض الأعمال (روابط مفصولة بفواصل)"
+
+#: templates/accounts/profile.html:30
+msgid "Disponible pour de nouveaux projets"
+msgstr "متاح لمشاريع جديدة"
+
+#: templates/accounts/profile.html:33
+msgid ""
+"J'accepte que mes photos soient analysées par l'IA de SmartDeco pour mes "
+"projets."
+msgstr "أوافق على تحليل صوري بواسطة ذكاء SmartDeco الاصطناعي لمشاريعي."
+
+#: templates/accounts/profile.html:34 templates/accounts/reset.html:9
+#: templates/architect/project.html:56 templates/gestion/product_form.html:30
+#: templates/gestion/settings.html:16 templates/projects/detail.html:204
+msgid "Enregistrer"
+msgstr "حفظ"
+
+#: templates/accounts/profile.html:40
+msgid "Mot de passe actuel"
+msgstr "كلمة المرور الحالية"
+
+#: templates/accounts/profile.html:41 templates/accounts/reset.html:2
+#: templates/accounts/reset.html:5
+msgid "Nouveau mot de passe"
+msgstr "كلمة المرور الجديدة"
+
+#: templates/accounts/profile.html:42
+msgid "Changer"
+msgstr "تغيير"
+
+#: templates/accounts/profile.html:44
+msgid "Supprimer définitivement votre compte et toutes vos données ?"
+msgstr "حذف حسابك وجميع بياناتك نهائياً؟"
+
+#: templates/accounts/profile.html:45
+msgid "Supprimer mon compte"
+msgstr "حذف حسابي"
+
+#: templates/accounts/profile.html:46
+msgid "Vos projets, photos et conversations seront supprimés définitivement."
+msgstr "سيتم حذف مشاريعك وصورك ومحادثاتك نهائياً."
+
+#: templates/accounts/profile.html:47
+msgid "Tapez votre adresse e-mail pour confirmer"
+msgstr "اكتب بريدك الإلكتروني للتأكيد"
+
+#: templates/accounts/profile.html:48 templates/projects/detail.html:21
+msgid "Supprimer"
+msgstr "حذف"
+
+#: templates/accounts/register.html:7
+msgid "Je suis"
+msgstr "أنا"
+
+#: templates/accounts/register.html:9
+msgid "Particulier"
+msgstr "فرد"
+
+#: templates/accounts/register.html:10
+msgid "Architecte d'intérieur"
+msgstr "مهندس ديكور داخلي"
+
+#: templates/accounts/register.html:17 templates/accounts/reset.html:8
+msgid "Confirmation"
+msgstr "التأكيد"
+
+#: templates/accounts/register.html:19
+msgid "8 caractères minimum, pas uniquement des chiffres."
+msgstr "8 أحرف على الأقل، وليست أرقاماً فقط."
+
+#: templates/accounts/register.html:21
+msgid "séparées par des virgules : salon, chambre, scandinave…"
+msgstr "مفصولة بفواصل: صالون، غرفة نوم، إسكندنافي…"
+
+#: templates/accounts/register.html:25
+msgid ""
+"J'accepte que mes photos soient analysées par l'IA de SmartDeco pour mes "
+"projets (modifiable dans le profil)."
+msgstr ""
+"أوافق على تحليل صوري بواسطة ذكاء SmartDeco لمشاريعي (قابل للتعديل في الملف "
+"الشخصي)."
+
+#: templates/accounts/register.html:26
+msgid "Créer mon compte"
+msgstr "إنشاء حسابي"
+
+#: templates/accounts/register.html:29
+msgid "Déjà inscrit ?"
+msgstr "مسجّل بالفعل؟"
+
+#: templates/agent/chat.html:2 templates/base.html:19
+#: templates/projects/detail.html:16
+msgid "Assistant"
+msgstr "المساعد"
+
+#: templates/agent/chat.html:8
+#, python-format
+msgid ""
+"Mode visiteur : l'assistant conseille et cherche dans le catalogue "
+"(%(visitor_limit)s messages par jour). Créez un compte gratuit pour "
+"enregistrer un projet."
+msgstr ""
+"وضع الزائر: يقدّم المساعد النصائح ويبحث في الكتالوج (%(visitor_limit)s رسائل"
+" يومياً). أنشئ حساباً مجانياً لحفظ مشروع."
+
+#: templates/agent/chat.html:11
+msgid "Historique"
+msgstr "السجل"
+
+#: templates/agent/chat.html:17
+msgid "Agent conseiller SmartDeco"
+msgstr "مساعد SmartDeco"
+
+#: templates/agent/chat.html:20
+msgid "Notez cette conversation"
+msgstr "قيّم هذه المحادثة"
+
+#: templates/agent/chat.html:24
+msgid ""
+"Bonjour ! Décrivez la pièce que vous voulez transformer : type de pièce, "
+"budget en dinars, ambiance souhaitée. Vous pouvez aussi joindre une photo."
+msgstr ""
+"مرحباً! صف الغرفة التي تريد تحويلها: نوع الغرفة، الميزانية بالدينار، الأجواء"
+" المطلوبة. يمكنك أيضاً إرفاق صورة."
+
+#: templates/agent/chat.html:27
+msgid "Joindre une photo"
+msgstr "إرفاق صورة"
+
+#: templates/agent/chat.html:28
+msgid "ex. Je veux un salon chaleureux pour 2500 DT"
+msgstr "مثال: أريد صالوناً دافئاً بـ 2500 د.ت"
+
+#: templates/agent/chat.html:28
+msgid "Votre message"
+msgstr "رسالتك"
+
+#: templates/agent/chat.html:29 templates/architect/project.html:63
+#: templates/projects/detail.html:150
+msgid "Envoyer"
+msgstr "إرسال"
+
+#: templates/architect/_list.html:9
+msgid "Aucun dossier."
+msgstr "لا توجد ملفات."
+
+#: templates/architect/dashboard.html:2 templates/architect/dashboard.html:4
+#: templates/architect/project.html:4 templates/base.html:23
+msgid "Mes dossiers"
+msgstr "ملفاتي"
+
+#: templates/architect/dashboard.html:5
+msgid ""
+"Votre profil est en attente de validation par l'administrateur : aucun "
+"projet ne vous sera attribué avant."
+msgstr "ملفك في انتظار اعتماد المسؤول: لن يُسند إليك أي مشروع قبل ذلك."
+
+#: templates/architect/dashboard.html:7
+msgid "Propositions à réviser"
+msgstr "مقترحات للمراجعة"
+
+#: templates/architect/dashboard.html:8
+msgid "Propositions envoyées"
+msgstr "المقترحات المرسلة"
+
+#: templates/architect/dashboard.html:9
+msgid "Taux d'acceptation"
+msgstr "نسبة القبول"
+
+#: templates/architect/dashboard.html:12
+msgid "À traiter"
+msgstr "قيد المعالجة"
+
+#: templates/architect/dashboard.html:14
+msgid "Envoyés au client"
+msgstr "مرسلة إلى العميل"
+
+#: templates/architect/dashboard.html:16
+msgid "Terminés"
+msgstr "منتهية"
+
+#: templates/architect/project.html:8 templates/projects/detail.html:10
+#: templates/projects/share.html:5
+msgid "budget"
+msgstr "الميزانية"
+
+#: templates/architect/project.html:9 templates/projects/detail.html:17
+#: templates/projects/share.html:6
+msgid "Moodboard PDF"
+msgstr "لوحة الإلهام PDF"
+
+#: templates/architect/project.html:15 templates/architect/project.html:16
+#: templates/projects/detail.html:41 templates/projects/detail.html:43
+#: templates/projects/share.html:9 templates/projects/share.html:11
+msgid "Avant"
+msgstr "قبل"
+
+#: templates/architect/project.html:15 templates/architect/project.html:16
+#: templates/projects/detail.html:42 templates/projects/detail.html:43
+#: templates/projects/share.html:10 templates/projects/share.html:11
+msgid "Après"
+msgstr "بعد"
+
+#: templates/architect/project.html:20 templates/projects/detail.html:97
+msgid "Murs"
+msgstr "الجدران"
+
+#: templates/architect/project.html:20 templates/projects/detail.html:97
+msgid "Sol"
+msgstr "الأرضية"
+
+#: templates/architect/project.html:22 templates/projects/detail.html:99
+msgid "Couleur personnalisée"
+msgstr "لون مخصص"
+
+#: templates/architect/project.html:23
+msgid "Recolorer"
+msgstr "إعادة التلوين"
+
+#: templates/architect/project.html:28
+msgid "Proposition"
+msgstr "المقترح"
+
+#: templates/architect/project.html:29 templates/projects/share.html:16
+msgid "Palette"
+msgstr "لوحة الألوان"
+
+#: templates/architect/project.html:32 templates/architect/project.html:76
+#: templates/catalog/list.html:10 templates/projects/detail.html:191
+msgid "Style"
+msgstr "النمط"
+
+#: templates/architect/project.html:35 templates/gestion/products.html:11
+#: templates/projects/detail.html:116 templates/projects/detail.html:160
+msgid "Produit"
+msgstr "المنتج"
+
+#: templates/architect/project.html:35 templates/gestion/products.html:11
+#: templates/projects/detail.html:116
+msgid "Prix"
+msgstr "السعر"
+
+#: templates/architect/project.html:35 templates/projects/detail.html:116
+#: templates/projects/detail.html:160
+msgid "Qté"
+msgstr "الكمية"
+
+#: templates/architect/project.html:35
+msgid "Commentaire"
+msgstr "تعليق"
+
+#: templates/architect/project.html:35 templates/projects/detail.html:160
+msgid "Sous-total"
+msgstr "المجموع الفرعي"
+
+#: templates/architect/project.html:49
+msgid "Ajouter un produit du catalogue…"
+msgstr "أضف منتجاً من الكتالوج…"
+
+#: templates/architect/project.html:50 templates/gestion/products.html:8
+msgid "Toutes catégories"
+msgstr "كل الفئات"
+
+#: templates/architect/project.html:54
+msgid "Notes pour le client"
+msgstr "ملاحظات للعميل"
+
+#: templates/architect/project.html:57
+msgid "Contrôler et envoyer au client"
+msgstr "فحص وإرسال إلى العميل"
+
+#: templates/architect/project.html:58
+msgid "Envoyée : en attente de la réponse du client."
+msgstr "أُرسل: في انتظار رد العميل."
+
+#: templates/architect/project.html:61
+msgid "Échanges avec le client"
+msgstr "المراسلات مع العميل"
+
+#: templates/architect/project.html:62 templates/projects/detail.html:149
+msgid "Aucun message pour l'instant."
+msgstr "لا رسائل حتى الآن."
+
+#: templates/architect/project.html:63
+msgid "Écrire au client…"
+msgstr "اكتب إلى العميل…"
+
+#: templates/architect/project.html:69
+msgid "Contrôle automatique"
+msgstr "الفحص التلقائي"
+
+#: templates/architect/project.html:71
+msgid "Budget et dimensions respectés"
+msgstr "الميزانية والأبعاد محترمة"
+
+#: templates/architect/project.html:74
+msgid "Demande du client"
+msgstr "طلب العميل"
+
+#: templates/architect/project.html:77 templates/projects/_fields.html:11
+#: templates/projects/detail.html:193
+msgid "Couleurs aimées"
+msgstr "الألوان المحبّبة"
+
+#: templates/architect/project.html:78 templates/projects/detail.html:194
+msgid "À éviter"
+msgstr "يجب تجنّبها"
+
+#: templates/architect/project.html:79 templates/projects/detail.html:195
+msgid "À conserver"
+msgstr "يجب الاحتفاظ بها"
+
+#: templates/architect/project.html:83 templates/projects/detail.html:47
+msgid "Versions"
+msgstr "النسخ"
+
+#: templates/base.html:6
+msgid "Décoration d'intérieur assistée par IA"
+msgstr "تصميم داخلي بمساعدة الذكاء الاصطناعي"
+
+#: templates/base.html:14
+msgid "Menu"
+msgstr "القائمة"
+
+#: templates/base.html:18 templates/base.html:24 templates/base.html:27
+#: templates/catalog/detail.html:4 templates/catalog/list.html:2
+#: templates/catalog/list.html:4 templates/gestion/product_form.html:4
+#: templates/gestion/products.html:2
+msgid "Catalogue"
+msgstr "الكتالوج"
+
+#: templates/base.html:22 templates/projects/detail.html:4
+#: templates/projects/list.html:2 templates/projects/list.html:4
+msgid "Mes projets"
+msgstr "مشاريعي"
+
+#: templates/base.html:26 templates/gestion/dashboard.html:2
+#: templates/gestion/dashboard.html:4
+msgid "Tableau de bord"
+msgstr "لوحة القيادة"
+
+#: templates/base.html:28 templates/gestion/users.html:2
+#: templates/gestion/users.html:4
+msgid "Comptes"
+msgstr "الحسابات"
+
+#: templates/base.html:29 templates/gestion/architects.html:2
+#: templates/gestion/architects.html:4 templates/gestion/dashboard.html:10
+msgid "Architectes"
+msgstr "المهندسون"
+
+#: templates/base.html:30 templates/gestion/indicators.html:2
+msgid "Indicateurs"
+msgstr "المؤشرات"
+
+#: templates/base.html:31 templates/gestion/settings.html:2
+#: templates/gestion/settings.html:4
+msgid "Paramètres IA"
+msgstr "إعدادات الذكاء الاصطناعي"
+
+#: templates/base.html:39
+msgid "Langue"
+msgstr "اللغة"
+
+#: templates/base.html:45
+msgid "Déconnexion"
+msgstr "تسجيل الخروج"
+
+#: templates/base.html:58
+msgid "projet universitaire de décoration d'intérieur assistée par IA"
+msgstr "مشروع جامعي للتصميم الداخلي بمساعدة الذكاء الاصطناعي"
+
+#: templates/base.html:59
+msgid "Les prix sont indiqués en dinars tunisiens (DT)."
+msgstr "الأسعار بالدينار التونسي (د.ت)."
+
+#: templates/catalog/detail.html:14
+msgid "Dimensions"
+msgstr "الأبعاد"
+
+#: templates/catalog/detail.html:15 templates/catalog/list.html:19
+#: templates/gestion/product_form.html:17
+msgid "Matière"
+msgstr "المادة"
+
+#: templates/catalog/detail.html:16 templates/catalog/list.html:18
+#: templates/gestion/product_form.html:18
+msgid "Couleur"
+msgstr "اللون"
+
+#: templates/catalog/detail.html:17 templates/gestion/product_form.html:28
+msgid "Styles"
+msgstr "الأنماط"
+
+#: templates/catalog/detail.html:18 templates/gestion/product_form.html:11
+#: templates/gestion/products.html:11
+msgid "Stock"
+msgstr "المخزون"
+
+#: templates/catalog/detail.html:18
+msgid "En stock"
+msgstr "متوفر"
+
+#: templates/catalog/detail.html:18
+msgid "Rupture"
+msgstr "نفد المخزون"
+
+#: templates/catalog/detail.html:19 templates/gestion/product_form.html:22
+msgid "Fournisseur"
+msgstr "المورّد"
+
+#: templates/catalog/detail.html:21
+msgid "Voir chez le vendeur"
+msgstr "عرض لدى البائع"
+
+#: templates/catalog/detail.html:24
+msgid "Dans la même catégorie"
+msgstr "في نفس الفئة"
+
+#: templates/catalog/list.html:4
+#, python-format
+msgid "%(n)s produit"
+msgid_plural "%(n)s produits"
+msgstr[0] "%(n)s منتج"
+msgstr[1] "%(n)s منتج"
+msgstr[2] "%(n)s منتج"
+msgstr[3] "%(n)s منتج"
+msgstr[4] "%(n)s منتج"
+msgstr[5] "%(n)s منتج"
+
+#: templates/catalog/list.html:7
+msgid "Recherche"
+msgstr "بحث"
+
+#: templates/catalog/list.html:7
+msgid "ex. table basse bois clair"
+msgstr "مثال: طاولة قهوة خشب فاتح"
+
+#: templates/catalog/list.html:8 templates/gestion/product_form.html:9
+#: templates/gestion/products.html:11 templates/projects/detail.html:116
+msgid "Catégorie"
+msgstr "الفئة"
+
+#: templates/catalog/list.html:8
+msgid "Toutes"
+msgstr "الكل"
+
+#: templates/catalog/list.html:10
+msgid "Tous"
+msgstr "الكل"
+
+#: templates/catalog/list.html:13
+msgid "Prix min"
+msgstr "أدنى سعر"
+
+#: templates/catalog/list.html:14
+msgid "Prix max"
+msgstr "أعلى سعر"
+
+#: templates/catalog/list.html:15
+msgid "Largeur max (cm)"
+msgstr "أقصى عرض (سم)"
+
+#: templates/catalog/list.html:16
+msgid "Profondeur max (cm)"
+msgstr "أقصى عمق (سم)"
+
+#: templates/catalog/list.html:20
+msgid "En stock uniquement"
+msgstr "المتوفر فقط"
+
+#: templates/catalog/list.html:21 templates/gestion/products.html:9
+#: templates/gestion/users.html:7 templates/projects/list.html:14
+msgid "Filtrer"
+msgstr "تصفية"
+
+#: templates/catalog/list.html:21
+msgid "Réinitialiser"
+msgstr "إعادة تعيين"
+
+#: templates/catalog/list.html:31
+msgid "Aucun produit ne correspond à ces critères."
+msgstr "لا يوجد منتج يطابق هذه المعايير."
+
+#: templates/core/home.html:5
+msgid "Relookez votre intérieur en quelques minutes"
+msgstr "جدّد ديكور منزلك في دقائق"
+
+#: templates/core/home.html:6
+msgid ""
+"Prenez votre pièce en photo, indiquez votre budget et votre style : "
+"SmartDeco propose une palette, recolore vos murs et sélectionne de vrais "
+"produits du catalogue, sans dépasser votre budget."
+msgstr ""
+"صوّر غرفتك وحدّد ميزانيتك ونمطك: يقترح SmartDeco لوحة ألوان ويعيد تلوين "
+"جدرانك ويختار منتجات حقيقية من الكتالوج دون تجاوز ميزانيتك."
+
+#: templates/core/home.html:9 templates/projects/list.html:5
+#: templates/projects/new.html:2 templates/projects/new.html:4
+msgid "Nouveau projet"
+msgstr "مشروع جديد"
+
+#: templates/core/home.html:10
+msgid "Parler à l'assistant"
+msgstr "تحدّث إلى المساعد"
+
+#: templates/core/home.html:12
+msgid "Commencer gratuitement"
+msgstr "ابدأ مجاناً"
+
+#: templates/core/home.html:13
+msgid "Essayer l'assistant sans compte"
+msgstr "جرّب المساعد بدون حساب"
+
+#: templates/core/home.html:16
+msgid "Vous êtes architecte d'intérieur ?"
+msgstr "هل أنت مهندس ديكور داخلي؟"
+
+#: templates/core/home.html:16
+msgid "Rejoignez la plateforme"
+msgstr "انضم إلى المنصة"
+
+#: templates/core/home.html:23
+msgid "Comment ça marche"
+msgstr "كيف تعمل"
+
+#: templates/core/home.html:25
+msgid "Votre pièce"
+msgstr "غرفتك"
+
+#: templates/core/home.html:25
+msgid ""
+"Une photo, un budget en DT, une ambiance. L'assistant peut tout remplir avec"
+" vous en conversation."
+msgstr ""
+"صورة، ميزانية بالدينار، وأجواء. يمكن للمساعد ملء كل شيء معك في محادثة."
+
+#: templates/core/home.html:26
+msgid ""
+"Analyse de la photo, palette adaptée, murs et sol recolorés, produits réels "
+"sélectionnés sous votre budget."
+msgstr ""
+"تحليل الصورة، لوحة ألوان مناسبة، جدران وأرضية معاد تلوينها، ومنتجات حقيقية "
+"ضمن ميزانيتك."
+
+#: templates/core/home.html:27
+msgid "Architecte (option)"
+msgstr "مهندس (اختياري)"
+
+#: templates/core/home.html:27
+msgid ""
+"Un architecte d'intérieur valide et ajuste la proposition avant de vous "
+"l'envoyer."
+msgstr "يراجع مهندس ديكور المقترح ويعدّله قبل إرساله إليك."
+
+#: templates/core/home.html:28 templates/projects/detail.html:158
+msgid "Liste d'achat"
+msgstr "قائمة الشراء"
+
+#: templates/core/home.html:28
+msgid ""
+"Acceptez la proposition : vous obtenez la liste d'achat, le moodboard PDF et"
+" un lien de partage."
+msgstr "اقبل المقترح: تحصل على قائمة الشراء ولوحة الإلهام PDF ورابط مشاركة."
+
+#: templates/core/home.html:31
+msgid "Styles disponibles"
+msgstr "الأنماط المتاحة"
+
+#: templates/core/home.html:42
+msgid "Quelques produits du catalogue"
+msgstr "بعض منتجات الكتالوج"
+
+#: templates/gestion/_indicators.html:2
+msgid "Indicateur"
+msgstr "المؤشر"
+
+#: templates/gestion/_indicators.html:2
+msgid "Valeur"
+msgstr "القيمة"
+
+#: templates/gestion/_indicators.html:2
+msgid "Objectif"
+msgstr "الهدف"
+
+#: templates/gestion/_indicators.html:2
+msgid "Échantillon"
+msgstr "العيّنة"
+
+#: templates/gestion/_indicators.html:2
+msgid "Source"
+msgstr "المصدر"
+
+#: templates/gestion/architects.html:8
+msgid "Validé"
+msgstr "معتمد"
+
+#: templates/gestion/architects.html:8
+msgid "À valider"
+msgstr "في انتظار الاعتماد"
+
+#: templates/gestion/architects.html:9 templates/gestion/products.html:15
+msgid "Désactivé"
+msgstr "معطّل"
+
+#: templates/gestion/architects.html:9
+msgid "Indisponible"
+msgstr "غير متاح"
+
+#: templates/gestion/architects.html:13
+msgid "Portfolio"
+msgstr "معرض الأعمال"
+
+#: templates/gestion/architects.html:15
+msgid "Retirer la validation"
+msgstr "سحب الاعتماد"
+
+#: templates/gestion/architects.html:16
+msgid "Valider"
+msgstr "اعتماد"
+
+#: templates/gestion/architects.html:20
+msgid "Désactiver"
+msgstr "تعطيل"
+
+#: templates/gestion/architects.html:20 templates/gestion/users.html:14
+msgid "Réactiver"
+msgstr "إعادة التفعيل"
+
+#: templates/gestion/architects.html:22
+msgid "Aucun architecte inscrit."
+msgstr "لا يوجد مهندس مسجّل."
+
+#: templates/gestion/dashboard.html:6 templates/projects/detail.html:228
+msgid "7 jours"
+msgstr "7 أيام"
+
+#: templates/gestion/dashboard.html:6 templates/gestion/indicators.html:6
+#: templates/projects/detail.html:228
+msgid "30 jours"
+msgstr "30 يوماً"
+
+#: templates/gestion/dashboard.html:7 templates/gestion/indicators.html:6
+msgid "90 jours"
+msgstr "90 يوماً"
+
+#: templates/gestion/dashboard.html:7 templates/gestion/indicators.html:7
+msgid "1 an"
+msgstr "سنة"
+
+#: templates/gestion/dashboard.html:9
+msgid "Clients"
+msgstr "العملاء"
+
+#: templates/gestion/dashboard.html:11
+msgid "Utilisateurs actifs"
+msgstr "المستخدمون النشطون"
+
+#: templates/gestion/dashboard.html:13
+msgid "Taux d'échec IA"
+msgstr "نسبة فشل الذكاء الاصطناعي"
+
+#: templates/gestion/dashboard.html:14
+msgid "Satisfaction (pouces)"
+msgstr "الرضا (الإعجابات)"
+
+#: templates/gestion/dashboard.html:15
+msgid "Projets acceptés"
+msgstr "المشاريع المقبولة"
+
+#: templates/gestion/dashboard.html:16
+msgid "Projets créés par l'agent"
+msgstr "مشاريع أنشأها المساعد"
+
+#: templates/gestion/dashboard.html:19
+msgid "Brouillons par jour"
+msgstr "المسودات يومياً"
+
+#: templates/gestion/dashboard.html:22 templates/gestion/dashboard.html:24
+#: templates/gestion/dashboard.html:26
+msgid "Pas encore de données."
+msgstr "لا بيانات بعد."
+
+#: templates/gestion/dashboard.html:23
+msgid "Styles les plus demandés"
+msgstr "الأنماط الأكثر طلباً"
+
+#: templates/gestion/dashboard.html:25
+msgid "Produits les plus proposés"
+msgstr "المنتجات الأكثر اقتراحاً"
+
+#: templates/gestion/dashboard.html:27
+msgid "Dernières tâches en échec"
+msgstr "آخر المهام الفاشلة"
+
+#: templates/gestion/dashboard.html:28 templates/gestion/settings.html:19
+msgid "Aucune."
+msgstr "لا شيء."
+
+#: templates/gestion/indicators.html:4
+msgid "Indicateurs du cahier des charges"
+msgstr "مؤشرات دفتر الشروط"
+
+#: templates/gestion/indicators.html:8
+msgid ""
+"Valeurs calculées sur les données réelles de la plateforme. « — » signifie "
+"qu'il n'y a pas encore assez de données."
+msgstr ""
+"قيم محسوبة من بيانات المنصة الحقيقية. «—» تعني أنه لا توجد بيانات كافية بعد."
+
+#: templates/gestion/indicators.html:9
+msgid "Évaluation de l'agent conseiller"
+msgstr "تقييم المساعد"
+
+#: templates/gestion/indicators.html:10
+msgid "Indicateurs de réussite"
+msgstr "مؤشرات النجاح"
+
+#: templates/gestion/indicators.html:11
+msgid "Axes de recherche"
+msgstr "محاور البحث"
+
+#: templates/gestion/indicators.html:12
+msgid "Axe 1 : agent avec ou sans RAG"
+msgstr "المحور 1: المساعد مع RAG أو بدونه"
+
+#: templates/gestion/indicators.html:14
+msgid "Mode"
+msgstr "الوضع"
+
+#: templates/gestion/indicators.html:14
+msgid "Produits existants"
+msgstr "منتجات موجودة"
+
+#: templates/gestion/indicators.html:14
+msgid "Budget respecté"
+msgstr "الميزانية محترمة"
+
+#: templates/gestion/indicators.html:14
+msgid "Questions"
+msgstr "الأسئلة"
+
+#: templates/gestion/indicators.html:16
+msgid "Jeu de test"
+msgstr "مجموعة الاختبار"
+
+#: templates/gestion/indicators.html:16
+msgid "scénarios"
+msgstr "سيناريوهات"
+
+#: templates/gestion/indicators.html:16
+msgid "modèle"
+msgstr "النموذج"
+
+#: templates/gestion/indicators.html:17 templates/gestion/indicators.html:23
+msgid "Pas encore lancé :"
+msgstr "لم يُشغَّل بعد:"
+
+#: templates/gestion/indicators.html:18
+msgid "Axe 2 : CLIP comparé à DINOv2 pour la recommandation"
+msgstr "المحور 2: مقارنة CLIP وDINOv2 في التوصية"
+
+#: templates/gestion/indicators.html:20
+msgid "Modèle"
+msgstr "النموذج"
+
+#: templates/gestion/indicators.html:22
+msgid "produits"
+msgstr "منتجات"
+
+#: templates/gestion/indicators.html:22
+msgid "requêtes"
+msgstr "استعلامات"
+
+#: templates/gestion/indicators.html:23
+msgid "(nécessite AI_LITE_MODE=false)"
+msgstr "(يتطلب AI_LITE_MODE=false)"
+
+#: templates/gestion/indicators.html:24
+msgid "Axe 3 : valeur de l'humain dans la boucle"
+msgstr "المحور 3: قيمة الإنسان في الحلقة"
+
+#: templates/gestion/indicators.html:26
+msgid "Projets"
+msgstr "المشاريع"
+
+#: templates/gestion/indicators.html:26
+msgid "Acceptation"
+msgstr "القبول"
+
+#: templates/gestion/indicators.html:26
+msgid "Pouces positifs"
+msgstr "إعجابات"
+
+#: templates/gestion/indicators.html:27 templates/projects/detail.html:11
+#: templates/projects/list.html:24
+msgid "Brouillon IA seul"
+msgstr "مسودة الذكاء الاصطناعي فقط"
+
+#: templates/gestion/indicators.html:28 templates/projects/detail.html:11
+#: templates/projects/list.html:24
+msgid "Avec architecte"
+msgstr "مع مهندس"
+
+#: templates/gestion/indicators.html:29
+msgid "Temps de révision de l'architecte (minutes)"
+msgstr "زمن مراجعة المهندس (دقائق)"
+
+#: templates/gestion/indicators.html:29
+msgid "moyenne"
+msgstr "المتوسط"
+
+#: templates/gestion/indicators.html:29
+msgid "médiane"
+msgstr "الوسيط"
+
+#: templates/gestion/product_form.html:2 templates/gestion/product_form.html:5
+#: templates/gestion/products.html:4
+msgid "Nouveau produit"
+msgstr "منتج جديد"
+
+#: templates/gestion/product_form.html:8 templates/gestion/users.html:9
+msgid "Nom"
+msgstr "الاسم"
+
+#: templates/gestion/product_form.html:10
+msgid "Prix (DT)"
+msgstr "السعر (د.ت)"
+
+#: templates/gestion/product_form.html:14
+msgid "Largeur (cm)"
+msgstr "العرض (سم)"
+
+#: templates/gestion/product_form.html:15
+msgid "Profondeur (cm)"
+msgstr "العمق (سم)"
+
+#: templates/gestion/product_form.html:16
+msgid "Hauteur (cm)"
+msgstr "الارتفاع (سم)"
+
+#: templates/gestion/product_form.html:19
+msgid "Code couleur"
+msgstr "رمز اللون"
+
+#: templates/gestion/product_form.html:23
+msgid "Lien d'achat"
+msgstr "رابط الشراء"
+
+#: templates/gestion/product_form.html:25
+msgid "Description"
+msgstr "الوصف"
+
+#: templates/gestion/product_form.html:26
+msgid "Images (une URL par ligne)"
+msgstr "الصور (رابط في كل سطر)"
+
+#: templates/gestion/product_form.html:29
+msgid "Actif (visible et recommandable)"
+msgstr "نشط (ظاهر وقابل للتوصية)"
+
+#: templates/gestion/product_form.html:31
+msgid "Embedding manquant : il sera calculé en arrière-plan."
+msgstr "التضمين مفقود: سيُحسب في الخلفية."
+
+#: templates/gestion/product_form.html:31
+msgid "Embedding à jour."
+msgstr "التضمين محدّث."
+
+#: templates/gestion/products.html:4
+msgid "Gestion du catalogue"
+msgstr "إدارة الكتالوج"
+
+#: templates/gestion/products.html:7
+msgid "Nom ou fournisseur"
+msgstr "الاسم أو المورّد"
+
+#: templates/gestion/products.html:11
+msgid "État"
+msgstr "الحالة"
+
+#: templates/gestion/products.html:16
+msgid "Embedding manquant"
+msgstr "التضمين مفقود"
+
+#: templates/gestion/products.html:17
+msgid "Aucun produit."
+msgstr "لا منتجات."
+
+#: templates/gestion/products.html:22
+msgid "Import CSV"
+msgstr "استيراد CSV"
+
+#: templates/gestion/products.html:23
+msgid "Colonnes"
+msgstr "الأعمدة"
+
+#: templates/gestion/products.html:23
+msgid "Images et styles séparés par « ; »."
+msgstr "الصور والأنماط مفصولة بـ «;»."
+
+#: templates/gestion/products.html:24
+msgid "Importer"
+msgstr "استيراد"
+
+#: templates/gestion/products.html:25
+msgid "Recherche sémantique"
+msgstr "البحث الدلالي"
+
+#: templates/gestion/products.html:26
+msgid "produit(s) sans embedding."
+msgstr "منتج (منتجات) بدون تضمين."
+
+#: templates/gestion/products.html:27
+msgid "Calculer les embeddings manquants"
+msgstr "حساب التضمينات المفقودة"
+
+#: templates/gestion/products.html:28
+msgid "Catégories et styles"
+msgstr "الفئات والأنماط"
+
+#: templates/gestion/products.html:30
+msgid "Nouvelle catégorie"
+msgstr "فئة جديدة"
+
+#: templates/gestion/products.html:32
+msgid "Nouveau style"
+msgstr "نمط جديد"
+
+#: templates/gestion/settings.html:7
+msgid "Modèle de langage"
+msgstr "النموذج اللغوي"
+
+#: templates/gestion/settings.html:9
+msgid "Brouillons par jour et par client"
+msgstr "المسودات يومياً لكل عميل"
+
+#: templates/gestion/settings.html:10
+msgid "Messages à l'agent par jour"
+msgstr "رسائل المساعد يومياً"
+
+#: templates/gestion/settings.html:11
+msgid "Messages visiteur par jour"
+msgstr "رسائل الزوار يومياً"
+
+#: templates/gestion/settings.html:13
+msgid ""
+"Activer le rendu complet par IA générative (Stable Diffusion + ControlNet, "
+"plus lent et plus coûteux)"
+msgstr ""
+"تفعيل التصيير الكامل بالذكاء الاصطناعي التوليدي (Stable Diffusion + "
+"ControlNet، أبطأ وأكثر تكلفة)"
+
+#: templates/gestion/settings.html:14
+msgid "Consignes supplémentaires pour l'agent"
+msgstr "تعليمات إضافية للمساعد"
+
+#: templates/gestion/settings.html:15
+msgid ""
+"Ajoutées à la fin de la consigne système. Les règles de sécurité (budget, "
+"produits réels, confirmation) restent prioritaires."
+msgstr ""
+"تُضاف في نهاية تعليمات النظام. تبقى قواعد الأمان (الميزانية، المنتجات "
+"الحقيقية، التأكيد) ذات أولوية."
+
+#: templates/gestion/settings.html:18
+msgid "Tâches IA récentes"
+msgstr "مهام الذكاء الاصطناعي الأخيرة"
+
+#: templates/gestion/users.html:5
+msgid "Nom ou e-mail"
+msgstr "الاسم أو البريد"
+
+#: templates/gestion/users.html:6
+msgid "Tous les rôles"
+msgstr "كل الأدوار"
+
+#: templates/gestion/users.html:9
+msgid "E-mail"
+msgstr "البريد الإلكتروني"
+
+#: templates/gestion/users.html:9
+msgid "Statut"
+msgstr "الحالة"
+
+#: templates/gestion/users.html:9
+msgid "Inscription"
+msgstr "التسجيل"
+
+#: templates/gestion/users.html:15
+msgid "Suspendre"
+msgstr "إيقاف"
+
+#: templates/gestion/users.html:16
+msgid "Activer"
+msgstr "تفعيل"
+
+#: templates/includes/product_card.html:14
+msgid "Projet"
+msgstr "المشروع"
+
+#: templates/projects/_fields.html:3
+msgid "Nom du projet"
+msgstr "اسم المشروع"
+
+#: templates/projects/_fields.html:3
+msgid "ex. Salon cosy"
+msgstr "مثال: صالون دافئ"
+
+#: templates/projects/_fields.html:4
+msgid "Budget (DT)"
+msgstr "الميزانية (د.ت)"
+
+#: templates/projects/_fields.html:5
+msgid "Type de pièce"
+msgstr "نوع الغرفة"
+
+#: templates/projects/_fields.html:5
+msgid "détecté sur la photo si vide"
+msgstr "يُكتشف من الصورة إن تُرك فارغاً"
+
+#: templates/projects/_fields.html:7
+msgid "Ambiance / style"
+msgstr "الأجواء / النمط"
+
+#: templates/projects/_fields.html:9
+msgid "Surface (m²)"
+msgstr "المساحة (م²)"
+
+#: templates/projects/_fields.html:9
+msgid "optionnel"
+msgstr "اختياري"
+
+#: templates/projects/_fields.html:10
+msgid "Meubles à conserver"
+msgstr "الأثاث المراد الاحتفاظ به"
+
+#: templates/projects/_fields.html:10
+msgid "séparés par des virgules"
+msgstr "مفصولة بفواصل"
+
+#: templates/projects/_fields.html:11
+msgid "ex. beige, sauge"
+msgstr "مثال: بيج، أخضر مريمي"
+
+#: templates/projects/_fields.html:12
+msgid "Couleurs à éviter"
+msgstr "ألوان يجب تجنّبها"
+
+#: templates/projects/_fields.html:12
+msgid "ex. rouge"
+msgstr "مثال: أحمر"
+
+#: templates/projects/_fields.html:14
+msgid "Vos souhaits"
+msgstr "رغباتك"
+
+#: templates/projects/_fields.html:14
+msgid "ex. une ambiance chaleureuse, plus de rangements, garder le canapé"
+msgstr "مثال: أجواء دافئة، تخزين أكثر، الاحتفاظ بالأريكة"
+
+#: templates/projects/detail.html:10 templates/projects/list.html:23
+#: templates/projects/share.html:5
+msgid "pièce"
+msgstr "غرفة"
+
+#: templates/projects/detail.html:10 templates/projects/list.html:23
+#: templates/projects/share.html:5
+msgid "style libre"
+msgstr "نمط حر"
+
+#: templates/projects/detail.html:18
+msgid "Dupliquer"
+msgstr "نسخ"
+
+#: templates/projects/detail.html:20
+msgid "Désarchiver"
+msgstr "إلغاء الأرشفة"
+
+#: templates/projects/detail.html:20
+msgid "Archiver"
+msgstr "أرشفة"
+
+#: templates/projects/detail.html:21
+msgid "Placer ce projet dans la corbeille ?"
+msgstr "نقل هذا المشروع إلى سلة المحذوفات؟"
+
+#: templates/projects/detail.html:28
+msgid ""
+"Ce projet est dans la corbeille. Il sera supprimé définitivement 30 jours "
+"après sa suppression."
+msgstr "هذا المشروع في سلة المحذوفات. سيُحذف نهائياً بعد 30 يوماً من حذفه."
+
+#: templates/projects/detail.html:30
+msgid "Restaurer"
+msgstr "استعادة"
+
+#: templates/projects/detail.html:31
+msgid "Supprimer définitivement"
+msgstr "حذف نهائي"
+
+#: templates/projects/detail.html:44 templates/projects/share.html:12
+msgid "Comparer avant et après"
+msgstr "مقارنة قبل وبعد"
+
+#: templates/projects/detail.html:51
+msgid "Ce brouillon vous plaît ?"
+msgstr "هل أعجبتك هذه المسودة؟"
+
+#: templates/projects/detail.html:53
+msgid "Raison"
+msgstr "السبب"
+
+#: templates/projects/detail.html:54
+msgid "Raison (si non)"
+msgstr "السبب (إن لا)"
+
+#: templates/projects/detail.html:54
+msgid "Couleurs"
+msgstr "الألوان"
+
+#: templates/projects/detail.html:54 templates/projects/share.html:19
+msgid "Produits"
+msgstr "المنتجات"
+
+#: templates/projects/detail.html:55
+msgid "Réalisme"
+msgstr "الواقعية"
+
+#: templates/projects/detail.html:55 templates/projects/detail.html:192
+msgid "Budget"
+msgstr "الميزانية"
+
+#: templates/projects/detail.html:55
+msgid "Autre"
+msgstr "أخرى"
+
+#: templates/projects/detail.html:56
+msgid "Oui"
+msgstr "نعم"
+
+#: templates/projects/detail.html:57
+msgid "Non"
+msgstr "لا"
+
+#: templates/projects/detail.html:61 templates/projects/new.html:8
+msgid "Photo de la pièce"
+msgstr "صورة الغرفة"
+
+#: templates/projects/detail.html:64
+msgid "Ajoutez une photo de la pièce"
+msgstr "أضف صورة للغرفة"
+
+#: templates/projects/detail.html:65
+msgid ""
+"Sans photo, le brouillon propose quand même une palette et des produits."
+msgstr "بدون صورة، تقترح المسودة لوحة ألوان ومنتجات رغم ذلك."
+
+#: templates/projects/detail.html:68 templates/projects/detail.html:74
+msgid "Téléverser"
+msgstr "رفع"
+
+#: templates/projects/detail.html:69
+msgid "Acceptez d'abord l'analyse de vos photos dans votre"
+msgstr "وافق أولاً على تحليل صورك في"
+
+#: templates/projects/detail.html:69 templates/projects/new.html:10
+msgid "profil"
+msgstr "ملفك الشخصي"
+
+#: templates/projects/detail.html:74
+msgid "Changer de photo"
+msgstr "تغيير الصورة"
+
+#: templates/projects/detail.html:78
+msgid "Génération du brouillon IA"
+msgstr "إنشاء مسودة الذكاء الاصطناعي"
+
+#: templates/projects/detail.html:81
+msgid "La dernière génération a échoué"
+msgstr "فشل آخر إنشاء"
+
+#: templates/projects/detail.html:86
+msgid "Relancer le brouillon IA"
+msgstr "إعادة تشغيل مسودة الذكاء الاصطناعي"
+
+#: templates/projects/detail.html:86
+msgid "Lancer le brouillon IA"
+msgstr "تشغيل مسودة الذكاء الاصطناعي"
+
+#: templates/projects/detail.html:87
+msgid "Rendu complet (IA générative)"
+msgstr "تصيير كامل (ذكاء اصطناعي توليدي)"
+
+#: templates/projects/detail.html:95
+msgid "Recolorer en un clic"
+msgstr "إعادة التلوين بنقرة"
+
+#: templates/projects/detail.html:100
+msgid "Appliquer"
+msgstr "تطبيق"
+
+#: templates/projects/detail.html:102
+msgid ""
+"Chaque recoloration crée une nouvelle version, comparable avec la photo "
+"d'origine."
+msgstr "كل إعادة تلوين تنشئ نسخة جديدة قابلة للمقارنة مع الصورة الأصلية."
+
+#: templates/projects/detail.html:109
+msgid "Proposition de l'architecte"
+msgstr "مقترح المهندس"
+
+#: templates/projects/detail.html:113
+msgid ""
+"Votre architecte retravaille la proposition. Vous serez prévenu par e-mail à"
+" l'envoi."
+msgstr "يعمل مهندسك على المقترح. ستُبلّغ عبر البريد عند إرساله."
+
+#: templates/projects/detail.html:121
+msgid "Aucun produit ne rentre dans ce budget avec ces critères."
+msgstr "لا يوجد منتج يناسب هذه الميزانية بهذه المعايير."
+
+#: templates/projects/detail.html:123 templates/projects/detail.html:171
+msgid "Budget restant"
+msgstr "الميزانية المتبقية"
+
+#: templates/projects/detail.html:131
+msgid "Accepter ce brouillon et créer la liste d'achat ?"
+msgstr "قبول هذه المسودة وإنشاء قائمة الشراء؟"
+
+#: templates/projects/detail.html:131 templates/projects/detail.html:138
+msgid "Accepter"
+msgstr "قبول"
+
+#: templates/projects/detail.html:132
+msgid "Refuser ce brouillon ?"
+msgstr "رفض هذه المسودة؟"
+
+#: templates/projects/detail.html:132 templates/projects/detail.html:140
+msgid "Refuser"
+msgstr "رفض"
+
+#: templates/projects/detail.html:136
+msgid "Votre réponse à l'architecte"
+msgstr "ردك على المهندس"
+
+#: templates/projects/detail.html:136
+msgid "obligatoire pour une modification"
+msgstr "إلزامي لطلب تعديل"
+
+#: templates/projects/detail.html:139
+msgid "Demander une modification"
+msgstr "طلب تعديل"
+
+#: templates/projects/detail.html:147
+msgid "Échanges"
+msgstr "المراسلات"
+
+#: templates/projects/detail.html:150
+msgid "Écrire à l'architecte…"
+msgstr "اكتب إلى المهندس…"
+
+#: templates/projects/detail.html:158
+msgid "Figée après acceptation"
+msgstr "مجمّدة بعد القبول"
+
+#: templates/projects/detail.html:160
+msgid "Alternatives"
+msgstr "البدائل"
+
+#: templates/projects/detail.html:168
+msgid "Acheter"
+msgstr "شراء"
+
+#: templates/projects/detail.html:177
+msgid "Historique des versions"
+msgstr "سجل النسخ"
+
+#: templates/projects/detail.html:178
+msgid "IA"
+msgstr "الذكاء الاصطناعي"
+
+#: templates/projects/detail.html:187
+msgid "Détails"
+msgstr "التفاصيل"
+
+#: templates/projects/detail.html:189
+msgid "Pièce"
+msgstr "الغرفة"
+
+#: templates/projects/detail.html:190
+msgid "Surface"
+msgstr "المساحة"
+
+#: templates/projects/detail.html:198
+msgid "Analyse de la photo"
+msgstr "تحليل الصورة"
+
+#: templates/projects/detail.html:198
+msgid "style actuel"
+msgstr "النمط الحالي"
+
+#: templates/projects/detail.html:201
+msgid "Modifier les paramètres"
+msgstr "تعديل الإعدادات"
+
+#: templates/projects/detail.html:211
+msgid "Faire valider par un architecte"
+msgstr "اطلب مراجعة مهندس"
+
+#: templates/projects/detail.html:212
+msgid ""
+"Un architecte d'intérieur reprend le brouillon, ajuste la palette et les "
+"produits, puis vous envoie sa proposition."
+msgstr ""
+"يتولى مهندس ديكور المسودة ويعدّل الألوان والمنتجات ثم يرسل إليك مقترحه."
+
+#: templates/projects/detail.html:214
+msgid "Attribution automatique"
+msgstr "إسناد تلقائي"
+
+#: templates/projects/detail.html:216
+msgid "Demander un architecte"
+msgstr "طلب مهندس"
+
+#: templates/projects/detail.html:220
+msgid "Votre architecte"
+msgstr "مهندسك"
+
+#: templates/projects/detail.html:226
+msgid "Partager"
+msgstr "مشاركة"
+
+#: templates/projects/detail.html:228
+msgid "Sans expiration"
+msgstr "بدون انتهاء"
+
+#: templates/projects/detail.html:229
+msgid "Créer un lien"
+msgstr "إنشاء رابط"
+
+#: templates/projects/list.html:5
+msgid "Créer avec l'assistant"
+msgstr "إنشاء مع المساعد"
+
+#: templates/projects/list.html:7
+msgid "En cours"
+msgstr "جارية"
+
+#: templates/projects/list.html:8
+msgid "Archivés"
+msgstr "مؤرشفة"
+
+#: templates/projects/list.html:9
+msgid "Corbeille"
+msgstr "سلة المحذوفات"
+
+#: templates/projects/list.html:12
+msgid "Rechercher un projet"
+msgstr "ابحث عن مشروع"
+
+#: templates/projects/list.html:13
+msgid "Tous les statuts"
+msgstr "كل الحالات"
+
+#: templates/projects/list.html:15
+msgid ""
+"Les projets restent 30 jours dans la corbeille avant suppression définitive."
+msgstr "تبقى المشاريع 30 يوماً في سلة المحذوفات قبل الحذف النهائي."
+
+#: templates/projects/list.html:30
+msgid "Aucun projet ici pour le moment."
+msgstr "لا مشاريع هنا حالياً."
+
+#: templates/projects/list.html:30
+msgid "Créer mon premier projet"
+msgstr "إنشاء مشروعي الأول"
+
+#: templates/projects/new.html:5
+msgid "Préférez la conversation ?"
+msgstr "تفضّل المحادثة؟"
+
+#: templates/projects/new.html:5
+msgid "L'assistant remplit le projet avec vous."
+msgstr "يملأ المساعد المشروع معك."
+
+#: templates/projects/new.html:10
+msgid "Pour ajouter une photo, acceptez d'abord son analyse dans votre"
+msgstr "لإضافة صورة، وافق أولاً على تحليلها في"
+
+#: templates/projects/new.html:11
+msgid "Lancer le brouillon IA tout de suite"
+msgstr "تشغيل مسودة الذكاء الاصطناعي فوراً"
+
+#: templates/projects/new.html:12
+msgid "Créer le projet"
+msgstr "إنشاء المشروع"
+
+#: templates/projects/share.html:17
+msgid "Note de présentation"
+msgstr "ملاحظة العرض"
+
+#: templates/projects/share.html:23
+msgid "Créé avec SmartDeco"
+msgstr "صُنع باستخدام SmartDeco"
+
+#: templates/projects/share.html:23
+msgid "créez votre projet gratuitement"
+msgstr "أنشئ مشروعك مجاناً"

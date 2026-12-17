@@ -1,0 +1,32 @@
+{% extends "base.html" %}{% load i18n static %}
+{% block title %}{% trans "Créer un compte" %}{% endblock %}
+{% block content %}
+<div class="auth card" style="max-width:520px">
+  <h1>{% trans "Créer un compte" %}</h1>
+  <form method="post">{% csrf_token %}
+    <div class="field"><label>{% trans "Je suis" %}</label>
+      <div class="chips">
+        <label><input type="radio" name="role" value="CLIENT" {% if form.role != 'ARCHITECT' %}checked{% endif %} data-role> {% trans "Particulier" %}</label>
+        <label><input type="radio" name="role" value="ARCHITECT" {% if form.role == 'ARCHITECT' %}checked{% endif %} data-role> {% trans "Architecte d'intérieur" %}</label>
+      </div></div>
+    <div class="field"><label for="name">{% trans "Nom complet" %}</label><input id="name" name="name" value="{{ form.name|default:'' }}" required maxlength="120"></div>
+    <div class="field"><label for="email">{% trans "Adresse e-mail" %}</label><input id="email" type="email" name="email" value="{{ form.email|default:'' }}" required></div>
+    <div class="field"><label for="city">{% trans "Ville" %}</label><input id="city" name="city" value="{{ form.city|default:'' }}" maxlength="80"></div>
+    <div class="grid g2">
+      <div class="field"><label for="password">{% trans "Mot de passe" %}</label><input id="password" type="password" name="password" required minlength="8" autocomplete="new-password"></div>
+      <div class="field"><label for="password2">{% trans "Confirmation" %}</label><input id="password2" type="password" name="password2" required minlength="8" autocomplete="new-password"></div>
+    </div>
+    <p class="hint">{% trans "8 caractères minimum, pas uniquement des chiffres." %}</p>
+    <div id="architect-fields" {% if form.role != 'ARCHITECT' %}hidden{% endif %}>
+      <div class="field"><label for="specialties">{% trans "Spécialités" %} <span class="hint">({% trans "séparées par des virgules : salon, chambre, scandinave…" %})</span></label><input id="specialties" name="specialties" value="{{ form.specialties|default:'' }}"></div>
+      <div class="field"><label for="bio">{% trans "Présentation" %}</label><textarea id="bio" name="bio">{{ form.bio|default:'' }}</textarea></div>
+    </div>
+    <label class="check"><input type="checkbox" name="photo_consent" value="1" {% if form.photo_consent %}checked{% endif %}>
+      <span>{% trans "J'accepte que mes photos soient analysées par l'IA de SmartDeco pour mes projets (modifiable dans le profil)." %}</span></label>
+    <button class="btn" type="submit" style="width:100%;margin-top:14px">{% trans "Créer mon compte" %}</button>
+  </form>
+  {% if GOOGLE_LOGIN_ENABLED %}<hr><a class="btn secondary" style="width:100%" href="{% url 'accounts:google' %}">{% trans "Continuer avec Google" %}</a>{% endif %}
+  <hr><p class="small">{% trans "Déjà inscrit ?" %} <a href="{% url 'accounts:login' %}">{% trans "Se connecter" %}</a></p>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/register.js' %}"></script>{% endblock %}

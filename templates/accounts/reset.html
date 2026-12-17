@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% trans "Nouveau mot de passe" %}{% endblock %}
+{% block content %}
+<div class="auth card">
+  <h1>{% trans "Nouveau mot de passe" %}</h1>
+  <form method="post">{% csrf_token %}
+    <div class="field"><label for="password">{% trans "Mot de passe" %}</label><input id="password" type="password" name="password" required minlength="8" autocomplete="new-password"></div>
+    <div class="field"><label for="password2">{% trans "Confirmation" %}</label><input id="password2" type="password" name="password2" required minlength="8" autocomplete="new-password"></div>
+    <button class="btn" type="submit">{% trans "Enregistrer" %}</button>
+  </form>
+</div>
+{% endblock %}

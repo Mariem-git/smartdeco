@@ -1,0 +1,45 @@
+{% extends "base.html" %}{% load i18n %}
+{% block content %}
+<section class="hero">
+  <div>
+    <h1>{% trans "Relookez votre intérieur en quelques minutes" %}</h1>
+    <p class="lead">{% trans "Prenez votre pièce en photo, indiquez votre budget et votre style : SmartDeco propose une palette, recolore vos murs et sélectionne de vrais produits du catalogue, sans dépasser votre budget." %}</p>
+    <div class="row">
+      {% if user.is_authenticated %}
+        <a class="btn" href="{% url 'projects:new' %}">{% trans "Nouveau projet" %}</a>
+        <a class="btn secondary" href="{% url 'agent:chat' %}">{% trans "Parler à l'assistant" %}</a>
+      {% else %}
+        <a class="btn" href="{% url 'accounts:register' %}">{% trans "Commencer gratuitement" %}</a>
+        <a class="btn secondary" href="{% url 'agent:chat' %}">{% trans "Essayer l'assistant sans compte" %}</a>
+      {% endif %}
+    </div>
+    <p class="small muted" style="margin-top:12px">{% trans "Vous êtes architecte d'intérieur ?" %} <a href="{% url 'accounts:register' %}?role=ARCHITECT">{% trans "Rejoignez la plateforme" %}</a></p>
+  </div>
+  <div class="hero-visual" aria-hidden="true">
+    <div style="background:#EFE4D2"></div><div style="background:#C8A27A"></div><div style="background:#9CAF88"></div><div style="background:#C46A4A"></div><div style="background:#1F5E66"></div>
+  </div>
+</section>
+
+<h2>{% trans "Comment ça marche" %}</h2>
+<div class="grid g4 steps">
+  <div class="card"><h3>{% trans "Votre pièce" %}</h3><p class="muted small">{% trans "Une photo, un budget en DT, une ambiance. L'assistant peut tout remplir avec vous en conversation." %}</p></div>
+  <div class="card"><h3>{% trans "Brouillon IA" %}</h3><p class="muted small">{% trans "Analyse de la photo, palette adaptée, murs et sol recolorés, produits réels sélectionnés sous votre budget." %}</p></div>
+  <div class="card"><h3>{% trans "Architecte (option)" %}</h3><p class="muted small">{% trans "Un architecte d'intérieur valide et ajuste la proposition avant de vous l'envoyer." %}</p></div>
+  <div class="card"><h3>{% trans "Liste d'achat" %}</h3><p class="muted small">{% trans "Acceptez la proposition : vous obtenez la liste d'achat, le moodboard PDF et un lien de partage." %}</p></div>
+</div>
+
+<h2 style="margin-top:30px">{% trans "Styles disponibles" %}</h2>
+<div class="grid g3">
+  {% for s in styles %}
+  <a class="card" href="{% url 'catalog:list' %}?style={{ s.name|urlencode }}">
+    <div class="row between"><strong>{{ s.name|capfirst }}</strong><span class="palette">{% for c in s.palette %}<span class="swatch" style="background:{{ c }}"></span>{% endfor %}</span></div>
+    <p class="small muted" style="margin:6px 0 0">{{ s.keywords|join:", " }}</p>
+  </a>
+  {% endfor %}
+</div>
+
+{% if featured %}
+<h2 style="margin-top:30px">{% trans "Quelques produits du catalogue" %}</h2>
+<div class="grid g4">{% for p in featured %}{% include "includes/product_card.html" %}{% endfor %}</div>
+{% endif %}
+{% endblock %}

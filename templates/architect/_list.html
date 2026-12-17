@@ -1,0 +1,9 @@
+{% load i18n deco %}{% if items %}
+<div class="grid g3">{% for p in items %}
+  <a class="card project-card" href="{% url 'architect:project' p.id %}" data-testid="architect-project">
+    <div class="cover">{% with img=p.images.all|first %}{% if img %}<img src="{{ img.url }}" alt="" loading="lazy">{% endif %}{% endwith %}</div>
+    <div class="body"><div class="row between"><strong>{{ p.name }}</strong><span class="badge {{ p.status|status_class }}">{% trans p.get_status_display %}</span></div>
+      <div class="small muted">{{ p.user.name }}{% if p.user.city %} · {{ p.user.city }}{% endif %}</div>
+      <div class="small muted">{{ p.room_type|default:"—" }} · {{ p.style|default:"—" }} · {{ p.budget }} DT · {{ p.updated_at|date:"d/m/Y" }}</div></div>
+  </a>{% endfor %}</div>
+{% else %}<div class="card empty small">{% trans "Aucun dossier." %}</div>{% endif %}

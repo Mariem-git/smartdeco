@@ -1,0 +1,236 @@
+{% extends "base.html" %}{% load i18n deco %}
+{% block title %}{{ p.name }}{% endblock %}
+{% block content %}
+<p><a href="{% if user.is_admin %}{% url 'gestion:dashboard' %}{% else %}{% url 'projects:list' %}{% endif %}">← {% trans "Mes projets" %}</a></p>
+<div class="row between">
+  <div>
+    <h1 style="margin-bottom:4px">{{ p.name }}</h1>
+    <div class="row small">
+      <span class="badge {{ p.status|status_class }}" data-testid="project-status">{% trans p.get_status_display %}</span>
+      <span class="muted">{{ p.room_type|default:_("pièce") }} · {{ p.style|default:_("style libre") }} · {% trans "budget" %} {{ p.budget }} DT</span>
+      <span class="badge grey">{% if p.mode == 'WITH_ARCHITECT' %}{% trans "Avec architecte" %}{% if p.architect %} : {{ p.architect.name }}{% endif %}{% else %}{% trans "Brouillon IA seul" %}{% endif %}</span>
+    </div>
+  </div>
+  {% if can_edit and not p.deleted_at %}
+  <div class="row">
+    <a class="btn secondary small" href="{% url 'agent:chat' %}?projet={{ p.id }}">{% trans "Assistant" %}</a>
+    {% if current %}<a class="btn secondary small" href="{% url 'projects:pdf' p.id %}">{% trans "Moodboard PDF" %}</a>{% endif %}
+    <form method="post" action="{% url 'projects:action' p.id %}" class="inline-form">{% csrf_token %}<button class="btn secondary small" name="action" value="duplicate">{% trans "Dupliquer" %}</button></form>
+    <form method="post" action="{% url 'projects:action' p.id %}" class="inline-form">{% csrf_token %}
+      {% if p.archived %}<button class="btn secondary small" name="action" value="unarchive">{% trans "Désarchiver" %}</button>{% else %}<button class="btn secondary small" name="action" value="archive">{% trans "Archiver" %}</button>{% endif %}</form>
+    <form method="post" action="{% url 'projects:action' p.id %}" class="inline-form" data-confirm="{% trans 'Placer ce projet dans la corbeille ?' %}">{% csrf_token %}<button class="btn ghost small" name="action" value="trash">{% trans "Supprimer" %}</button></form>
+  </div>
+  {% endif %}
+</div>
+
+{% if p.deleted_at %}
+<div class="card" style="margin-top:14px;border-color:var(--err)">
+  <p>{% trans "Ce projet est dans la corbeille. Il sera supprimé définitivement 30 jours après sa suppression." %}</p>
+  <form method="post" action="{% url 'projects:action' p.id %}" class="row">{% csrf_token %}
+    <button class="btn" name="action" value="restore">{% trans "Restaurer" %}</button>
+    <button class="btn danger" name="action" value="delete" formnovalidate data-testid="delete-forever">{% trans "Supprimer définitivement" %}</button></form>
+</div>
+{% endif %}
+
+<div class="layout" style="margin-top:18px">
+  <div class="stack">
+    {# ---------- photo, avant / après ---------- #}
+    <section class="card">
+      {% if original and after %}
+        <div class="compare" data-testid="compare">
+          <img src="{{ original.url }}" alt="{% trans 'Avant' %}">
+          <img class="after" src="{{ after.url }}" alt="{% trans 'Après' %}">
+          <div class="handle"></div><span class="lbl l">{% trans "Avant" %}</span><span class="lbl r">{% trans "Après" %}</span>
+          <input type="range" min="0" max="100" value="50" aria-label="{% trans 'Comparer avant et après' %}">
+        </div>
+        {% if recolored|length > 1 %}
+        <p class="small muted" style="margin:10px 0 6px">{% trans "Versions" %}</p>
+        <div class="versions">{% for i in recolored %}<button type="button" data-src="{{ i.url }}" data-id="{{ i.id }}" data-thumb="{{ i.thumb|default:0 }}" {% if i == after %}class="active"{% endif %} title="{{ i.get_type_display }} v{{ i.version }}"><img src="{{ i.url }}" alt="v{{ i.version }}"></button>{% endfor %}</div>
+        {% endif %}
+        <div class="row between" style="margin-top:12px" data-image-target data-image-id="{{ after.id }}">
+          <span class="small muted">{% trans "Ce brouillon vous plaît ?" %}</span>
+          <div class="row">
+            <select name="feedback_reason" style="width:auto;padding:5px" aria-label="{% trans 'Raison' %}">
+              <option value="">{% trans "Raison (si non)" %}</option><option value="colors">{% trans "Couleurs" %}</option><option value="products">{% trans "Produits" %}</option>
+              <option value="realism">{% trans "Réalisme" %}</option><option value="budget">{% trans "Budget" %}</option><option value="other">{% trans "Autre" %}</option></select>
+            <button class="btn small {% if after.thumb != 1 %}secondary{% endif %}" data-thumb="1" type="button" aria-label="{% trans 'Oui' %}">👍</button>
+            <button class="btn small {% if after.thumb != -1 %}secondary{% endif %}" data-thumb="-1" type="button" aria-label="{% trans 'Non' %}">👎</button>
+          </div>
+        </div>
+      {% elif original %}
+        <img src="{{ original.url }}" alt="{% trans 'Photo de la pièce' %}" style="border-radius:var(--radius);width:100%">
+      {% else %}
+        <div class="dropzone">
+          <p><strong>{% trans "Ajoutez une photo de la pièce" %}</strong></p>
+          <p class="small muted">{% trans "Sans photo, le brouillon propose quand même une palette et des produits." %}</p>
+          {% if can_edit %}{% if user.photo_consent %}
+            <form data-api-form="/api/projects/{{ p.id }}/images" enctype="multipart/form-data" class="row" style="justify-content:center">
+              <input type="file" name="file" accept="image/jpeg,image/png,image/webp" required style="max-width:260px"><button class="btn secondary" type="submit">{% trans "Téléverser" %}</button></form>
+          {% else %}<p class="small">{% trans "Acceptez d'abord l'analyse de vos photos dans votre" %} <a href="{% url 'accounts:profile' %}">{% trans "profil" %}</a>.</p>{% endif %}{% endif %}
+        </div>
+      {% endif %}
+      {% if original and can_edit and not after %}
+        <form data-api-form="/api/projects/{{ p.id }}/images" enctype="multipart/form-data" class="row small" style="margin-top:10px">
+          <span class="muted">{% trans "Changer de photo" %}</span><input type="file" name="file" accept="image/jpeg,image/png,image/webp" required style="max-width:240px"><button class="btn small secondary" type="submit">{% trans "Téléverser" %}</button></form>
+      {% endif %}
+
+      <div id="job" class="card" style="margin-top:12px" {% if not running %}hidden{% endif %} {% if running %}data-track-job="{{ running.id }}"{% endif %}>
+        <div class="row between"><strong>{% trans "Génération du brouillon IA" %}</strong><span class="small muted" data-step>{{ running.step }}</span></div>
+        <div class="progress" style="margin-top:8px"><div style="width:{{ running.progress|default:0 }}%"></div></div>
+      </div>
+      {% if not running and last_job.status == 'FAILED' %}<p class="small" style="color:var(--err);margin-top:8px">{% trans "La dernière génération a échoué" %} : {{ last_job.error|truncatechars:160 }}</p>{% endif %}
+
+      {% if can_edit and not p.deleted_at and p.status != 'ACCEPTED' and p.status != 'REJECTED' %}
+      <div class="row" style="margin-top:12px">
+        <button class="btn" data-post="/api/projects/{{ p.id }}/draft" data-then="job" {% if running %}disabled{% endif %} data-testid="launch-draft">
+          {% if current %}{% trans "Relancer le brouillon IA" %}{% else %}{% trans "Lancer le brouillon IA" %}{% endif %}</button>
+        {% if render_enabled and original %}<button class="btn secondary" data-post="/api/projects/{{ p.id }}/render" data-then="job">{% trans "Rendu complet (IA générative)" %}</button>{% endif %}
+      </div>
+      {% endif %}
+    </section>
+
+    {# ---------- recoloration ---------- #}
+    {% if original and can_edit and not p.deleted_at %}
+    <section class="card" id="recolor" data-image-id="{{ original.id }}">
+      <h2>{% trans "Recolorer en un clic" %}</h2>
+      <div class="row">
+        <select name="zone" style="width:auto"><option value="wall">{% trans "Murs" %}</option><option value="floor">{% trans "Sol" %}</option></select>
+        <div class="palette">{% for h in swatches %}<button type="button" class="swatch" style="background:{{ h }}" data-hex="{{ h }}" title="{{ h }}"></button>{% endfor %}</div>
+        <input type="color" value="#d9c7a7" aria-label="{% trans 'Couleur personnalisée' %}" style="width:44px;height:34px;padding:0;border:0">
+        <button class="btn secondary" type="button" data-apply data-testid="recolor-apply">{% trans "Appliquer" %}</button>
+      </div>
+      <p class="small muted" style="margin-top:8px">{% trans "Chaque recoloration crée une nouvelle version, comparable avec la photo d'origine." %}</p>
+    </section>
+    {% endif %}
+
+    {# ---------- proposition courante ---------- #}
+    {% if current %}
+    <section class="card" data-testid="proposal">
+      <div class="row between"><h2>{% if current.architect %}{% trans "Proposition de l'architecte" %}{% else %}{% trans "Brouillon IA" %}{% endif %} <span class="muted small">v{{ current.version }}</span></h2>
+        <span class="badge {{ current.status|status_class }}" data-testid="proposal-status">{% trans current.get_status_display %}</span></div>
+      {% if current.palette_colors %}<div class="palette" style="margin:8px 0 14px">{% for c in current.palette_colors %}<div class="col"><span class="swatch" style="background:{{ c.hex }}"></span>{{ c.name|default:c.hex }}</div>{% endfor %}</div>{% endif %}
+      {% if current.note %}<p style="white-space:pre-line">{{ current.note }}</p>{% endif %}
+      {% if current.status == 'IN_REVIEW' %}<p class="badge warn">{% trans "Votre architecte retravaille la proposition. Vous serez prévenu par e-mail à l'envoi." %}</p>
+      {% else %}
+      <table>
+        <thead><tr><th>{% trans "Produit" %}</th><th>{% trans "Catégorie" %}</th><th class="num">{% trans "Qté" %}</th><th class="num">{% trans "Prix" %}</th></tr></thead>
+        <tbody>{% for it in current.items.all %}<tr>
+          <td>{% if it.product.color_hex %}<span class="swatch" style="background:{{ it.product.color_hex }}"></span> {% endif %}<a href="{% url 'catalog:detail' it.product.id %}">{{ it.product.name }}</a>
+            {% if it.comment %}<div class="small muted">{{ it.comment }}</div>{% endif %}</td>
+          <td class="small muted">{{ it.product.category.name }}</td><td class="num">{{ it.quantity }}</td><td class="num">{{ it.subtotal }} DT</td></tr>
+        {% empty %}<tr><td colspan="4" class="muted">{% trans "Aucun produit ne rentre dans ce budget avec ces critères." %}</td></tr>{% endfor %}</tbody>
+        <tfoot><tr><th colspan="3">{% trans "Total" %}</th><th class="num" data-testid="proposal-total">{{ current.total }} DT</th></tr>
+          <tr><td colspan="3" class="muted">{% trans "Budget restant" %}</td><td class="num muted">{{ current.remaining }} DT</td></tr></tfoot>
+      </table>
+      {% if current.checks.alerts %}<ul class="alerts small" style="margin-top:10px">{% for a in current.checks.alerts %}<li><span class="badge {% if a.level == 'error' %}err{% else %}warn{% endif %}">{% if a.level == 'error' %}✕{% else %}!{% endif %}</span> {{ a.message }}</li>{% endfor %}</ul>{% endif %}
+      {% endif %}
+
+      {% if can_edit %}
+        {% if current.status == 'AI_DRAFT' and p.status != 'ACCEPTED' and p.status != 'REJECTED' %}
+        <div class="row" style="margin-top:14px">
+          <button class="btn" data-post="/api/proposals/{{ current.id }}/respond" data-json='{"decision":"accept"}' data-confirm="{% trans "Accepter ce brouillon et créer la liste d'achat ?" %}" data-testid="accept">{% trans "Accepter" %}</button>
+          <button class="btn ghost" data-post="/api/proposals/{{ current.id }}/respond" data-json='{"decision":"reject"}' data-confirm="{% trans 'Refuser ce brouillon ?' %}">{% trans "Refuser" %}</button>
+        </div>
+        {% elif current.status == 'SENT' %}
+        <form data-api-form="/api/proposals/{{ current.id }}/respond" style="margin-top:14px">
+          <div class="field"><label for="comment">{% trans "Votre réponse à l'architecte" %} <span class="hint">({% trans "obligatoire pour une modification" %})</span></label><textarea id="comment" name="comment"></textarea></div>
+          <div class="row">
+            <button class="btn" type="submit" name="decision" value="accept" data-testid="accept">{% trans "Accepter" %}</button>
+            <button class="btn secondary" type="submit" name="decision" value="changes" data-testid="request-changes">{% trans "Demander une modification" %}</button>
+            <button class="btn ghost" type="submit" name="decision" value="reject">{% trans "Refuser" %}</button>
+          </div>
+        </form>
+        {% endif %}
+      {% endif %}
+
+      {% if current.architect or current.comments.all %}
+      <h3 style="margin-top:18px">{% trans "Échanges" %}</h3>
+      <ul class="timeline">{% for c in current.comments.all %}<li><strong>{{ c.author.name }}</strong> <span class="small muted">{{ c.created_at|date:"d/m/Y H:i" }}</span><div style="white-space:pre-line">{{ c.content }}</div></li>
+        {% empty %}<li class="muted small">{% trans "Aucun message pour l'instant." %}</li>{% endfor %}</ul>
+      {% if can_edit and current.architect %}<form data-api-form="/api/proposals/{{ current.id }}/comments" class="row" style="margin-top:8px"><input name="content" required placeholder="{% trans "Écrire à l'architecte…" %}" style="flex:1"><button class="btn secondary" type="submit">{% trans "Envoyer" %}</button></form>{% endif %}
+      {% endif %}
+    </section>
+    {% endif %}
+
+    {# ---------- liste d'achat ---------- #}
+    {% if shopping %}
+    <section class="card" data-testid="shopping">
+      <div class="row between"><h2>{% trans "Liste d'achat" %}</h2>{% if shopping.frozen %}<span class="badge ok">{% trans "Figée après acceptation" %}</span>{% endif %}</div>
+      <table>
+        <thead><tr><th>{% trans "Produit" %}</th><th class="num">{% trans "Qté" %}</th><th class="num">{% trans "Sous-total" %}</th><th>{% trans "Alternatives" %}</th><th></th></tr></thead>
+        <tbody>{% for r in shopping.items %}<tr>
+          <td><a href="{% url 'catalog:detail' r.item.product.id %}">{{ r.item.product.name }}</a><div class="small muted">{{ r.item.product.price }} DT · {{ r.item.product.category.name }}</div></td>
+          <td class="num">{% if shopping.frozen or not can_edit %}{{ r.item.quantity }}{% else %}<input type="number" min="1" max="99" value="{{ r.item.quantity }}" data-shopping-qty="{{ r.item.product.id }}" data-url="/api/projects/{{ p.id }}/shopping-list" style="width:70px">{% endif %}</td>
+          <td class="num">{{ r.subtotal }} DT</td>
+          <td class="small">{% if can_edit %}
+            {% if r.cheaper %}<button class="btn ghost small" data-post="/api/projects/{{ p.id }}/shopping-list" data-json='{"product_id":{{ r.cheaper.id }},"replace_product_id":{{ r.item.product.id }}}'>↓ {{ r.cheaper.name }} ({{ r.cheaper.price }} DT)</button><br>{% endif %}
+            {% if r.premium %}<button class="btn ghost small" data-post="/api/projects/{{ p.id }}/shopping-list" data-json='{"product_id":{{ r.premium.id }},"replace_product_id":{{ r.item.product.id }}}'>↑ {{ r.premium.name }} ({{ r.premium.price }} DT)</button>{% endif %}{% endif %}</td>
+          <td class="right">{% if r.item.product.buy_url %}<a class="btn small secondary" href="{{ r.item.product.buy_url }}" target="_blank" rel="noopener noreferrer">{% trans "Acheter" %}</a>{% endif %}
+            {% if can_edit and not shopping.frozen %}<button class="btn ghost small" data-delete="/api/projects/{{ p.id }}/shopping-list/{{ r.item.product.id }}">✕</button>{% endif %}</td>
+        </tr>{% endfor %}</tbody>
+        <tfoot><tr><th colspan="2">{% trans "Total" %}</th><th class="num" data-testid="shopping-total">{{ shopping.total }} DT</th><th colspan="2" class="small {% if shopping.remaining < 0 %}badge err{% else %}muted{% endif %}">{% trans "Budget restant" %} : {{ shopping.remaining }} DT</th></tr></tfoot>
+      </table>
+    </section>
+    {% endif %}
+
+    {% if proposals|length > 1 %}
+    <details class="card"><summary>{% trans "Historique des versions" %} ({{ proposals|length }})</summary>
+      <ul class="timeline">{% for x in proposals %}<li class="row between"><span>v{{ x.version }} · {% if x.architect %}{{ x.architect.name }}{% else %}{% trans "IA" %}{% endif %} · {{ x.created_at|date:"d/m/Y H:i" }}</span>
+        <span><span class="badge {{ x.status|status_class }}">{% trans x.get_status_display %}</span> {{ x.total }} DT</span></li>{% endfor %}</ul>
+    </details>
+    {% endif %}
+  </div>
+
+  {# ---------- colonne de droite ---------- #}
+  <aside class="stack">
+    <section class="card">
+      <h2>{% trans "Détails" %}</h2>
+      <table class="small">
+        <tr><th>{% trans "Pièce" %}</th><td>{{ p.room_type|default:"—" }}</td></tr>
+        <tr><th>{% trans "Surface" %}</th><td>{% if p.surface %}{{ p.surface }} m²{% else %}—{% endif %}</td></tr>
+        <tr><th>{% trans "Style" %}</th><td>{{ p.style|default:"—" }}</td></tr>
+        <tr><th>{% trans "Budget" %}</th><td>{{ p.budget }} DT</td></tr>
+        <tr><th>{% trans "Couleurs aimées" %}</th><td>{{ p.liked_colors|join:", "|default:"—" }}</td></tr>
+        <tr><th>{% trans "À éviter" %}</th><td>{{ p.avoid_colors|join:", "|default:"—" }}</td></tr>
+        <tr><th>{% trans "À conserver" %}</th><td>{{ p.keep_furniture|join:", "|default:"—" }}</td></tr>
+      </table>
+      {% if p.wishes %}<p class="small" style="margin-top:8px;white-space:pre-line">{{ p.wishes }}</p>{% endif %}
+      {% if p.analysis %}<p class="small muted">{% trans "Analyse de la photo" %} : {{ p.analysis.room_type }}, {% trans "style actuel" %} {{ p.analysis.current_style }}{% if p.analysis.estimated_surface_m2 %}, ~{{ p.analysis.estimated_surface_m2 }} m²{% endif %}</p>
+        <div class="palette">{% for c in p.analysis.dominant_colors %}<span class="swatch" style="background:{{ c.hex }}" title="{{ c.name }}"></span>{% endfor %}</div>{% endif %}
+      {% if can_edit and not p.deleted_at %}
+      <details style="margin-top:12px"><summary>{% trans "Modifier les paramètres" %}</summary>
+        <form method="post" action="{% url 'projects:action' p.id %}" style="margin-top:10px">{% csrf_token %}<input type="hidden" name="action" value="update">
+          {% include "projects/_fields.html" with v=p %}
+          <button class="btn secondary" type="submit">{% trans "Enregistrer" %}</button></form>
+      </details>
+      {% endif %}
+    </section>
+
+    {% if can_edit and p.mode == 'AI_ONLY' and not p.deleted_at and p.status != 'ACCEPTED' and p.status != 'REJECTED' %}
+    <section class="card">
+      <h2>{% trans "Faire valider par un architecte" %}</h2>
+      <p class="small muted">{% trans "Un architecte d'intérieur reprend le brouillon, ajuste la palette et les produits, puis vous envoie sa proposition." %}</p>
+      <form data-api-form="/api/projects/{{ p.id }}/request-architect" data-number="architect_id">
+        <select name="architect_id"><option value="">{% trans "Attribution automatique" %}</option>
+          {% for a in architects %}<option value="{{ a.user_id }}">{{ a.user.name }} — {{ a.city }} ({{ a.specialties|join:", " }})</option>{% endfor %}</select>
+        <button class="btn" type="submit" style="margin-top:8px" data-testid="request-architect">{% trans "Demander un architecte" %}</button>
+      </form>
+    </section>
+    {% elif p.architect %}
+    <section class="card"><h2>{% trans "Votre architecte" %}</h2><p><strong>{{ p.architect.name }}</strong></p>
+      {% with prof=p.architect.architect_profile %}{% if prof %}<p class="small muted">{{ prof.city }} · {{ prof.specialties|join:", " }}</p><p class="small">{{ prof.bio }}</p>{% endif %}{% endwith %}</section>
+    {% endif %}
+
+    {% if can_edit and current and not p.deleted_at %}
+    <section class="card">
+      <h2>{% trans "Partager" %}</h2>
+      <form data-api-form="/api/projects/{{ p.id }}/share" data-then="share" data-number="days">
+        <select name="days"><option value="">{% trans "Sans expiration" %}</option><option value="7">{% trans "7 jours" %}</option><option value="30">{% trans "30 jours" %}</option></select>
+        <button class="btn secondary" type="submit" style="margin-top:8px">{% trans "Créer un lien" %}</button>
+        <input type="text" readonly data-share-out hidden style="margin-top:8px">
+      </form>
+    </section>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

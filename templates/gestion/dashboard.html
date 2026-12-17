@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% load i18n deco %}
+{% block title %}{% trans "Tableau de bord" %}{% endblock %}
+{% block content %}
+<div class="row between"><h1>{% trans "Tableau de bord" %}</h1>
+  <form method="get"><select name="jours" data-autosubmit style="width:auto">
+    <option value="7" {% if days == 7 %}selected{% endif %}>{% trans "7 jours" %}</option><option value="30" {% if days == 30 %}selected{% endif %}>{% trans "30 jours" %}</option>
+    <option value="90" {% if days == 90 %}selected{% endif %}>{% trans "90 jours" %}</option><option value="365" {% if days == 365 %}selected{% endif %}>{% trans "1 an" %}</option></select></form></div>
+<div class="kpis">
+  <div class="card kpi"><div class="v">{{ s.users.CLIENT|default:0 }}</div><div class="l">{% trans "Clients" %}</div></div>
+  <div class="card kpi"><div class="v">{{ s.users.ARCHITECT|default:0 }}</div><div class="l">{% trans "Architectes" %}</div></div>
+  <div class="card kpi"><div class="v">{{ s.active_users }}</div><div class="l">{% trans "Utilisateurs actifs" %}</div></div>
+  <div class="card kpi"><div class="v">{{ s.avg_draft_seconds|default:"—" }}{% if s.avg_draft_seconds %} s{% endif %}</div><div class="l">{% trans "Temps moyen d'un brouillon" %}</div></div>
+  <div class="card kpi"><div class="v">{{ s.failure_rate }} %</div><div class="l">{% trans "Taux d'échec IA" %}</div></div>
+  <div class="card kpi"><div class="v">{% if s.satisfaction.rate is not None %}{{ s.satisfaction.rate }} %{% else %}—{% endif %}</div><div class="l">{% trans "Satisfaction (pouces)" %} · {{ s.satisfaction.up }}/{{ s.satisfaction.down }}</div></div>
+  <div class="card kpi"><div class="v">{% if s.conversion_rate is not None %}{{ s.conversion_rate }} %{% else %}—{% endif %}</div><div class="l">{% trans "Projets acceptés" %}</div></div>
+  <div class="card kpi"><div class="v">{{ s.projects_from_agent }}</div><div class="l">{% trans "Projets créés par l'agent" %}</div></div>
+</div>
+<div class="grid g2" style="margin-top:18px">
+  <section class="card"><h2>{% trans "Brouillons par jour" %}</h2>
+    {% if s.drafts_per_day %}<div class="bars">{% for d in s.drafts_per_day %}<div style="height:{{ d.pct }}%" title="{{ d.day }} : {{ d.count }}"></div>{% endfor %}</div>
+    <div class="row between small muted"><span>{{ s.drafts_per_day.0.day }}</span><span>{% with last=s.drafts_per_day|last %}{{ last.day }}{% endwith %}</span></div>
+    {% else %}<p class="muted">{% trans "Pas encore de données." %}</p>{% endif %}</section>
+  <section class="card"><h2>{% trans "Styles les plus demandés" %}</h2>
+    <table>{% for st in s.top_styles %}<tr><td>{{ st.style }}</td><td class="num">{{ st.count }}</td></tr>{% empty %}<tr><td class="muted">{% trans "Pas encore de données." %}</td></tr>{% endfor %}</table></section>
+  <section class="card"><h2>{% trans "Produits les plus proposés" %}</h2>
+    <table>{% for pr in s.top_products %}<tr><td>{{ pr.product__name }}</td><td class="num">{{ pr.count }}</td></tr>{% empty %}<tr><td class="muted">{% trans "Pas encore de données." %}</td></tr>{% endfor %}</table></section>
+  <section class="card"><h2>{% trans "Dernières tâches en échec" %}</h2>
+    <table class="small">{% for j in recent_failures %}<tr><td>#{{ j.id }} {{ j.type }}</td><td>{{ j.error|truncatechars:80 }}</td><td>{{ j.created_at|date:"d/m H:i" }}</td></tr>{% empty %}<tr><td class="muted">{% trans "Aucune." %}</td></tr>{% endfor %}</table></section>
+</div>
+{% endblock %}

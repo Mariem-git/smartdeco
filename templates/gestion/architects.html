@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% trans "Architectes" %}{% endblock %}
+{% block content %}
+<h1>{% trans "Architectes" %}</h1>
+<div class="grid g2">{% for a in architects %}
+  <div class="card">
+    <div class="row between"><strong>{{ a.user.name }}</strong>
+      <span>{% if a.validated %}<span class="badge ok">{% trans "Validé" %}</span>{% else %}<span class="badge warn">{% trans "À valider" %}</span>{% endif %}
+        {% if not a.active %}<span class="badge grey">{% trans "Désactivé" %}</span>{% endif %}{% if not a.available %}<span class="badge grey">{% trans "Indisponible" %}</span>{% endif %}</span></div>
+    <p class="small muted">{{ a.user.email }} · {{ a.city|default:"—" }}</p>
+    <p class="small">{{ a.bio|default:"—" }}</p>
+    <p class="small">{% for s in a.specialties %}<span class="badge">{{ s }}</span> {% endfor %}</p>
+    {% if a.portfolio %}<p class="small">{% for u in a.portfolio %}<a href="{{ u }}" target="_blank" rel="noopener noreferrer">{% trans "Portfolio" %} {{ forloop.counter }}</a> {% endfor %}</p>{% endif %}
+    <form method="post" class="row">{% csrf_token %}<input type="hidden" name="user_id" value="{{ a.user_id }}">
+      {% if a.validated %}<button class="btn small secondary" name="field" value="validated">{% trans "Retirer la validation" %}</button>
+      {% else %}<button class="btn small" name="field" value="validated" data-testid="validate-{{ a.user_id }}">{% trans "Valider" %}</button>{% endif %}
+      <input type="hidden" name="value" value="{% if a.validated %}0{% else %}1{% endif %}">
+    </form>
+    <form method="post" class="row" style="margin-top:6px">{% csrf_token %}<input type="hidden" name="user_id" value="{{ a.user_id }}"><input type="hidden" name="field" value="active">
+      <input type="hidden" name="value" value="{% if a.active %}0{% else %}1{% endif %}"><button class="btn small ghost">{% if a.active %}{% trans "Désactiver" %}{% else %}{% trans "Réactiver" %}{% endif %}</button></form>
+  </div>
+{% empty %}<div class="card empty">{% trans "Aucun architecte inscrit." %}</div>{% endfor %}</div>
+{% endblock %}

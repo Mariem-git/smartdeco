@@ -1,0 +1,6 @@
+# Modèles complets (AI_LITE_MODE=false) : CLIP, SegFormer, DINOv2 ; CPU par défaut.
+-r requirements.txt
+torch>=2.3
+transformers==4.46.3
+# Segment Anything (optionnel, activé si SAM_CHECKPOINT est défini)
+segment-anything @ git+https://github.com/facebookresearch/segment-anything.git

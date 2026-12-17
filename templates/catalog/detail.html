@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{{ p.name }}{% endblock %}
+{% block content %}
+<p><a href="{% url 'catalog:list' %}">← {% trans "Catalogue" %}</a></p>
+<div class="grid g2">
+  <div class="card product" style="padding:0"><div class="thumb" {% if not p.image %}style="background:{{ p.color_hex|default:'#efe4d2' }};aspect-ratio:4/3"{% endif %}>
+    {% if p.image %}<img src="{{ p.image }}" alt="{{ p.name }}">{% else %}<span>{{ p.category.name|first }}</span>{% endif %}</div></div>
+  <div class="card stack">
+    <span class="muted">{{ p.category.name }}</span>
+    <h1>{{ p.name }}</h1>
+    <div class="price" style="font-size:1.5rem">{{ p.price }} DT</div>
+    <p>{{ p.description }}</p>
+    <table>
+      {% if p.dimensions %}<tr><th>{% trans "Dimensions" %}</th><td>{{ p.dimensions }}</td></tr>{% endif %}
+      {% if p.material %}<tr><th>{% trans "Matière" %}</th><td>{{ p.material }}</td></tr>{% endif %}
+      {% if p.color %}<tr><th>{% trans "Couleur" %}</th><td><span class="swatch" style="background:{{ p.color_hex }}"></span> {{ p.color }}</td></tr>{% endif %}
+      <tr><th>{% trans "Styles" %}</th><td>{% for s in p.styles.all %}<span class="badge">{{ s.name }}</span> {% endfor %}</td></tr>
+      <tr><th>{% trans "Stock" %}</th><td>{% if p.stock %}<span class="badge ok">{% trans "En stock" %} ({{ p.stock }})</span>{% else %}<span class="badge err">{% trans "Rupture" %}</span>{% endif %}</td></tr>
+      {% if p.supplier %}<tr><th>{% trans "Fournisseur" %}</th><td>{{ p.supplier }}</td></tr>{% endif %}
+    </table>
+    {% if p.buy_url %}<a class="btn" href="{{ p.buy_url }}" target="_blank" rel="noopener noreferrer">{% trans "Voir chez le vendeur" %}</a>{% endif %}
+  </div>
+</div>
+{% if similar %}<h2 style="margin-top:24px">{% trans "Dans la même catégorie" %}</h2>
+<div class="grid g4">{% for p in similar %}{% include "includes/product_card.html" %}{% endfor %}</div>{% endif %}
+{% endblock %}

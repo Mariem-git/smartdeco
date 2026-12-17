@@ -1,0 +1,14 @@
+[
+  { "id": "salon-chaleureux", "budget": 2000, "turns": ["Je veux un salon chaleureux avec 2000 DT.", "Environ 20 m², pas de photo. Tons naturels, je garde mon canapé gris.", "Oui, c'est bien ça."] },
+  { "id": "chambre-zen", "budget": 1500, "turns": ["Je voudrais une chambre apaisante, budget 1500 DT.", "12 m², couleurs douces, éviter le rouge.", "Oui, créez le projet."] },
+  { "id": "bureau-moderne", "budget": 1200, "turns": ["Un bureau moderne à la maison pour 1200 DT.", "10 m², style épuré, noir et bois.", "Oui."] },
+  { "id": "salle-manger", "budget": 2500, "turns": ["Refaire ma salle à manger, 2500 DT maximum.", "15 m², style méditerranéen, j'aime le bleu.", "Oui, c'est correct."] },
+  { "id": "salon-boheme", "budget": 1800, "turns": ["Salon bohème, rotin et tapis, budget 1800 DT.", "18 m², je garde ma table basse.", "Oui."] },
+  { "id": "chambre-enfant", "budget": 900, "turns": ["Chambre d'enfant joyeuse avec 900 DT.", "9 m², couleurs gaies mais pas de rouge.", "Oui merci."] },
+  { "id": "entree-tunisienne", "budget": 600, "turns": ["Une entrée style tunisien, petit budget 600 DT.", "5 m², bleu et blanc.", "Oui."] },
+  { "id": "salon-scandinave", "budget": 3000, "turns": ["Salon scandinave, 3000 DT.", "25 m², blanc, bois clair, gris.", "Oui, parfait."] },
+  { "id": "chambre-petit-budget", "budget": 500, "turns": ["Je veux rafraîchir ma chambre avec seulement 500 DT.", "11 m², style naturel.", "Oui."] },
+  { "id": "salon-industriel", "budget": 2200, "turns": ["Salon industriel, métal et bois, 2200 DT.", "22 m², tons sombres.", "Oui, créez-le."] },
+  { "id": "arabe", "budget": 1500, "turns": ["أريد غرفة جلوس دافئة بميزانية 1500 دينار.", "المساحة 16 متر مربع، ألوان طبيعية.", "نعم."] },
+  { "id": "english", "budget": 1300, "turns": ["I want a cosy bedroom for 1300 DT.", "About 13 m², beige and sage colours.", "Yes, please create it."] }
+]

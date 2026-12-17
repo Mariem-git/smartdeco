@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% trans "Nouveau projet" %}{% endblock %}
+{% block content %}
+<h1>{% trans "Nouveau projet" %}</h1>
+<p class="muted">{% trans "Préférez la conversation ?" %} <a href="{% url 'agent:chat' %}">{% trans "L'assistant remplit le projet avec vous." %}</a></p>
+<form method="post" enctype="multipart/form-data" class="card">{% csrf_token %}
+  {% include "projects/_fields.html" with v=form %}
+  <div class="field"><label for="photo">{% trans "Photo de la pièce" %} <span class="hint">(JPEG, PNG, WebP · 12 Mo max)</span></label>
+    <input id="photo" type="file" name="photo" accept="image/jpeg,image/png,image/webp" {% if not user.photo_consent %}disabled{% endif %}>
+    {% if not user.photo_consent %}<p class="hint">{% trans "Pour ajouter une photo, acceptez d'abord son analyse dans votre" %} <a href="{% url 'accounts:profile' %}">{% trans "profil" %}</a>.</p>{% endif %}</div>
+  <label class="check"><input type="checkbox" name="launch" value="1" checked> {% trans "Lancer le brouillon IA tout de suite" %}</label>
+  <button class="btn" type="submit" style="margin-top:12px">{% trans "Créer le projet" %}</button>
+</form>
+{% endblock %}

@@ -1,0 +1,65 @@
+{% load i18n static %}{% get_current_language as LANG %}{% get_current_language_bidi as RTL %}<!doctype html>
+<html lang="{{ LANG }}" dir="{% if RTL %}rtl{% else %}ltr{% endif %}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% trans "Décoration d'intérieur assistée par IA" %}{% endblock %} · SmartDeco</title>
+  <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+<nav class="nav" id="nav">
+  <div class="container">
+    <a class="logo" href="{% url 'core:home' %}">Smart<span>Deco</span></a>
+    <button class="btn ghost burger" type="button" data-toggle-nav aria-label="{% trans 'Menu' %}">☰</button>
+    <div class="nav-links">
+      {% with p=request.path %}
+      {% if not user.is_authenticated or user.is_client %}
+        <a href="{% url 'catalog:list' %}" {% if '/catalogue/' in p %}class="active"{% endif %}>{% trans "Catalogue" %}</a>
+        <a href="{% url 'agent:chat' %}" {% if '/assistant/' in p %}class="active"{% endif %}>{% trans "Assistant" %}</a>
+      {% endif %}
+      {% if user.is_authenticated %}
+        {% if user.is_client %}<a href="{% url 'projects:list' %}" {% if '/projets/' in p %}class="active"{% endif %}>{% trans "Mes projets" %}</a>{% endif %}
+        {% if user.is_architect %}<a href="{% url 'architect:dashboard' %}" {% if '/architecte/' in p %}class="active"{% endif %}>{% trans "Mes dossiers" %}</a>
+          <a href="{% url 'catalog:list' %}" {% if '/catalogue/' in p %}class="active"{% endif %}>{% trans "Catalogue" %}</a>{% endif %}
+        {% if user.is_admin %}
+          <a href="{% url 'gestion:dashboard' %}" {% if p == '/gestion/' %}class="active"{% endif %}>{% trans "Tableau de bord" %}</a>
+          <a href="{% url 'gestion:products' %}" {% if '/gestion/produits/' in p %}class="active"{% endif %}>{% trans "Catalogue" %}</a>
+          <a href="{% url 'gestion:users' %}" {% if '/gestion/comptes/' in p %}class="active"{% endif %}>{% trans "Comptes" %}</a>
+          <a href="{% url 'gestion:architects' %}" {% if '/gestion/architectes/' in p %}class="active"{% endif %}>{% trans "Architectes" %}</a>
+          <a href="{% url 'gestion:indicators' %}" {% if '/gestion/indicateurs/' in p %}class="active"{% endif %}>{% trans "Indicateurs" %}</a>
+          <a href="{% url 'gestion:settings' %}" {% if '/gestion/parametres/' in p %}class="active"{% endif %}>{% trans "Paramètres IA" %}</a>
+        {% endif %}
+      {% endif %}
+      {% endwith %}
+    </div>
+    <div class="nav-right">
+      <form action="{% url 'set_language' %}" method="post" class="inline-form">{% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <select name="language" aria-label="{% trans 'Langue' %}" data-autosubmit>
+          {% get_available_languages as LANGS %}{% for code, name in LANGS %}<option value="{{ code }}" {% if code == LANG %}selected{% endif %}>{{ name }}</option>{% endfor %}
+        </select>
+      </form>
+      {% if user.is_authenticated %}
+        <a class="who" href="{% url 'accounts:profile' %}" data-testid="profile-link">{{ user.name }}</a>
+        <form method="post" action="{% url 'accounts:logout' %}" class="inline-form">{% csrf_token %}<button class="btn small secondary">{% trans "Déconnexion" %}</button></form>
+      {% else %}
+        <a href="{% url 'accounts:login' %}" class="btn small secondary">{% trans "Connexion" %}</a>
+        <a href="{% url 'accounts:register' %}" class="btn small">{% trans "Créer un compte" %}</a>
+      {% endif %}
+    </div>
+  </div>
+</nav>
+<main class="container">
+  {% if messages %}<ul class="messages">{% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}</ul>{% endif %}
+  {% block content %}{% endblock %}
+</main>
+<footer><div class="container row between">
+  <span>© SmartDeco — {% trans "projet universitaire de décoration d'intérieur assistée par IA" %}</span>
+  <span>{% trans "Les prix sont indiqués en dinars tunisiens (DT)." %}</span>
+</div></footer>
+{% include "includes/i18n_js.html" %}
+<script src="{% static 'js/app.js' %}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% load i18n deco %}
+{% block title %}{% trans "Mes dossiers" %}{% endblock %}
+{% block content %}
+<h1>{% trans "Mes dossiers" %}</h1>
+{% if profile and not profile.validated %}<ul class="messages"><li class="warning">{% trans "Votre profil est en attente de validation par l'administrateur : aucun projet ne vous sera attribué avant." %}</li></ul>{% endif %}
+<div class="kpis" style="margin-bottom:20px">
+  <div class="card kpi"><div class="v">{{ stats.to_review }}</div><div class="l">{% trans "Propositions à réviser" %}</div></div>
+  <div class="card kpi"><div class="v">{{ stats.proposals_sent }}</div><div class="l">{% trans "Propositions envoyées" %}</div></div>
+  <div class="card kpi"><div class="v">{% if stats.acceptance_rate is not None %}{{ stats.acceptance_rate }} %{% else %}—{% endif %}</div><div class="l">{% trans "Taux d'acceptation" %}</div></div>
+</div>
+{% with todo=groups.todo sent=groups.sent done=groups.done %}
+<h2>{% trans "À traiter" %} <span class="muted">({{ todo|length }})</span></h2>
+{% include "architect/_list.html" with items=todo %}
+<h2 style="margin-top:22px">{% trans "Envoyés au client" %} <span class="muted">({{ sent|length }})</span></h2>
+{% include "architect/_list.html" with items=sent %}
+<h2 style="margin-top:22px">{% trans "Terminés" %} <span class="muted">({{ done|length }})</span></h2>
+{% include "architect/_list.html" with items=done %}
+{% endwith %}
+{% endblock %}

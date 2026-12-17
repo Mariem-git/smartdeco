@@ -1,0 +1,32 @@
+{% extends "base.html" %}{% load i18n deco %}
+{% block title %}{% trans "Indicateurs" %}{% endblock %}
+{% block content %}
+<div class="row between"><h1>{% trans "Indicateurs du cahier des charges" %}</h1>
+  <form method="get"><select name="jours" data-autosubmit style="width:auto">
+    <option value="30" {% if days == 30 %}selected{% endif %}>{% trans "30 jours" %}</option><option value="90" {% if days == 90 %}selected{% endif %}>{% trans "90 jours" %}</option>
+    <option value="365" {% if days == 365 %}selected{% endif %}>{% trans "1 an" %}</option></select></form></div>
+<p class="muted small">{% trans "Valeurs calculées sur les données réelles de la plateforme. « — » signifie qu'il n'y a pas encore assez de données." %}</p>
+<section class="card"><h2>5.7 — {% trans "Évaluation de l'agent conseiller" %}</h2>{% include "gestion/_indicators.html" with rows=ind.agent %}</section>
+<section class="card"><h2>11.2 — {% trans "Indicateurs de réussite" %}</h2>{% include "gestion/_indicators.html" with rows=ind.success %}</section>
+<section class="card"><h2>12.2 — {% trans "Axes de recherche" %}</h2>
+  <h3>{% trans "Axe 1 : agent avec ou sans RAG" %}</h3>
+  {% if ind.research.agent_rag %}
+  <table><thead><tr><th>{% trans "Mode" %}</th><th class="num">{% trans "Produits existants" %}</th><th class="num">{% trans "Budget respecté" %}</th><th class="num">{% trans "Projet créé" %}</th><th class="num">{% trans "Questions" %}</th></tr></thead>
+    {% for r in ind.research.agent_rag.runs %}<tr><td>{{ r.mode }}</td><td class="num">{{ r.existing_products_rate|unit:"%" }}</td><td class="num">{{ r.budget_respected_rate|unit:"%" }}</td><td class="num">{{ r.project_created_rate|unit:"%" }}</td><td class="num">{{ r.avg_questions|unit:"" }}</td></tr>{% endfor %}</table>
+  <p class="small muted">{% trans "Jeu de test" %} : {{ ind.research.agent_rag.scenarios }} {% trans "scénarios" %} · {{ ind.research.agent_rag.date|slice:":10" }} · {% trans "modèle" %} {{ ind.research.agent_rag.model }}</p>
+  {% else %}<p class="muted small">{% trans "Pas encore lancé :" %} <code>python manage.py eval_agent</code></p>{% endif %}
+  <h3 style="margin-top:16px">{% trans "Axe 2 : CLIP comparé à DINOv2 pour la recommandation" %}</h3>
+  {% if ind.research.retrieval %}
+  <table><thead><tr><th>{% trans "Modèle" %}</th><th class="num">P@5</th><th class="num">P@10</th><th class="num">mAP</th></tr></thead>
+    {% for m in ind.research.retrieval.models %}<tr><td>{{ m.model }}</td><td class="num">{{ m.precision_at_5 }}</td><td class="num">{{ m.precision_at_10 }}</td><td class="num">{{ m.map }}</td></tr>{% endfor %}</table>
+  <p class="small muted">{{ ind.research.retrieval.dataset.products }} {% trans "produits" %} · {{ ind.research.retrieval.dataset.queries }} {% trans "requêtes" %} · {{ ind.research.retrieval.date|slice:":10" }}</p>
+  {% else %}<p class="muted small">{% trans "Pas encore lancé :" %} <code>python manage.py eval_retrieval</code> {% trans "(nécessite AI_LITE_MODE=false)" %}</p>{% endif %}
+  <h3 style="margin-top:16px">{% trans "Axe 3 : valeur de l'humain dans la boucle" %}</h3>
+  {% with h=ind.research.human_in_the_loop %}
+  <table><thead><tr><th></th><th class="num">{% trans "Projets" %}</th><th class="num">{% trans "Acceptation" %}</th><th class="num">{% trans "Pouces positifs" %}</th></tr></thead>
+    <tr><td>{% trans "Brouillon IA seul" %}</td><td class="num">{{ h.ai_only.projects }}</td><td class="num">{{ h.ai_only.acceptance_rate|unit:"%" }}</td><td class="num">{{ h.ai_only.thumbs_up_rate|unit:"%" }}</td></tr>
+    <tr><td>{% trans "Avec architecte" %}</td><td class="num">{{ h.with_architect.projects }}</td><td class="num">{{ h.with_architect.acceptance_rate|unit:"%" }}</td><td class="num">{{ h.with_architect.thumbs_up_rate|unit:"%" }}</td></tr></table>
+  <p class="small muted">{% trans "Temps de révision de l'architecte (minutes)" %} : {% trans "moyenne" %} {{ h.architect_review_minutes.mean|unit:"" }}, {% trans "médiane" %} {{ h.architect_review_minutes.median|floatformat:1|default:"—" }} ({{ h.architect_review_minutes.sample }})</p>
+  {% endwith %}
+</section>
+{% endblock %}

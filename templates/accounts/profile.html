@@ -1,0 +1,52 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% trans "Mon profil" %}{% endblock %}
+{% block content %}
+<h1>{% trans "Mon profil" %}</h1>
+<div class="layout">
+  <div>
+    <form method="post" class="card">{% csrf_token %}<input type="hidden" name="action" value="profile">
+      <h2>{% trans "Informations" %}</h2>
+      <div class="grid g2">
+        <div class="field"><label for="name">{% trans "Nom complet" %}</label><input id="name" name="name" value="{{ user.name }}" required></div>
+        <div class="field"><label for="city">{% trans "Ville" %}</label><input id="city" name="city" value="{{ user.city }}"></div>
+      </div>
+      <p class="small muted">{% trans "Adresse e-mail" %} : {{ user.email }} · {% trans "Rôle" %} : {{ user.get_role_display }}</p>
+      {% if user.is_client %}
+      <h3>{% trans "Préférences de décoration" %}</h3>
+      <div class="field"><label>{% trans "Styles préférés" %}</label>
+        <div class="chips">{% for s in styles %}<label><input type="checkbox" name="preferred_styles" value="{{ s.name }}" {% if s.name in user.preferred_styles %}checked{% endif %}> {{ s.name|capfirst }}</label>{% endfor %}</div></div>
+      <div class="grid g2">
+        <div class="field"><label for="average_budget">{% trans "Budget moyen (DT)" %}</label><input id="average_budget" type="number" min="0" name="average_budget" value="{{ user.average_budget|default:'' }}"></div>
+        <div class="field"><label for="favorite_colors">{% trans "Couleurs favorites" %} <span class="hint">({% trans "noms ou codes #RRGGBB, séparés par des virgules" %})</span></label>
+          <input id="favorite_colors" name="favorite_colors" value="{{ user.favorite_colors|join:', ' }}"></div>
+      </div>
+      {% endif %}
+      {% if user.is_architect %}
+      <h3>{% trans "Profil professionnel" %}</h3>
+      <p class="small">{% if profile.validated %}<span class="badge ok">{% trans "Validé par l'administrateur" %}</span>{% else %}<span class="badge warn">{% trans "En attente de validation" %}</span>{% endif %}</p>
+      <div class="field"><label for="bio">{% trans "Présentation" %}</label><textarea id="bio" name="bio">{{ profile.bio }}</textarea></div>
+      <div class="field"><label for="specialties">{% trans "Spécialités" %}</label><input id="specialties" name="specialties" value="{{ profile.specialties|join:', ' }}"></div>
+      <div class="field"><label for="portfolio">{% trans "Portfolio (liens, séparés par des virgules)" %}</label><input id="portfolio" name="portfolio" value="{{ profile.portfolio|join:', ' }}"></div>
+      <label class="check"><input type="checkbox" name="available" value="1" {% if profile.available %}checked{% endif %}> {% trans "Disponible pour de nouveaux projets" %}</label>
+      {% endif %}
+      <label class="check" style="margin-top:10px"><input type="checkbox" name="photo_consent" value="1" {% if user.photo_consent %}checked{% endif %}>
+        <span>{% trans "J'accepte que mes photos soient analysées par l'IA de SmartDeco pour mes projets." %}</span></label>
+      <button class="btn" type="submit" style="margin-top:12px">{% trans "Enregistrer" %}</button>
+    </form>
+  </div>
+  <aside>
+    <form method="post" class="card">{% csrf_token %}<input type="hidden" name="action" value="password">
+      <h2>{% trans "Mot de passe" %}</h2>
+      {% if user.has_usable_password %}<div class="field"><label for="cp">{% trans "Mot de passe actuel" %}</label><input id="cp" type="password" name="current_password" required autocomplete="current-password"></div>{% endif %}
+      <div class="field"><label for="np">{% trans "Nouveau mot de passe" %}</label><input id="np" type="password" name="new_password" required minlength="8" autocomplete="new-password"></div>
+      <button class="btn secondary" type="submit">{% trans "Changer" %}</button>
+    </form>
+    <form method="post" class="card" data-confirm="{% trans 'Supprimer définitivement votre compte et toutes vos données ?' %}">{% csrf_token %}<input type="hidden" name="action" value="delete">
+      <h2>{% trans "Supprimer mon compte" %}</h2>
+      <p class="small muted">{% trans "Vos projets, photos et conversations seront supprimés définitivement." %}</p>
+      <div class="field"><label for="confirm">{% trans "Tapez votre adresse e-mail pour confirmer" %}</label><input id="confirm" name="confirm" required></div>
+      <button class="btn danger" type="submit">{% trans "Supprimer" %}</button>
+    </form>
+  </aside>
+</div>
+{% endblock %}

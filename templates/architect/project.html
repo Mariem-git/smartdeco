@@ -1,0 +1,87 @@
+{% extends "base.html" %}{% load i18n deco static %}
+{% block title %}{{ p.name }}{% endblock %}
+{% block content %}
+<p><a href="{% url 'architect:dashboard' %}">← {% trans "Mes dossiers" %}</a></p>
+<div class="row between">
+  <div><h1 style="margin-bottom:4px">{{ p.name }}</h1>
+    <div class="row small"><span class="badge {{ p.status|status_class }}">{% trans p.get_status_display %}</span>
+      <span class="muted">{% trans "Client" %} : {{ p.user.name }}{% if p.user.city %} ({{ p.user.city }}){% endif %} · {{ p.room_type|default:"—" }} · {% if p.surface %}{{ p.surface }} m² · {% endif %}{% trans "budget" %} <strong>{{ p.budget }} DT</strong></span></div></div>
+  {% if current %}<a class="btn secondary small" href="{% url 'projects:pdf' p.id %}">{% trans "Moodboard PDF" %}</a>{% endif %}
+</div>
+
+<div class="layout" style="margin-top:18px">
+  <div class="stack">
+    {% if original %}<section class="card">
+      {% if recolored %}<div class="compare"><img src="{{ original.url }}" alt="{% trans 'Avant' %}"><img class="after" src="{{ after.url }}" alt="{% trans 'Après' %}">
+        <div class="handle"></div><span class="lbl l">{% trans "Avant" %}</span><span class="lbl r">{% trans "Après" %}</span><input type="range" min="0" max="100" value="50"></div>
+        {% if recolored|length > 1 %}<div class="versions" style="margin-top:10px">{% for i in recolored %}<button type="button" data-src="{{ i.url }}" data-id="{{ i.id }}" {% if i == after %}class="active"{% endif %}><img src="{{ i.url }}" alt="v{{ i.version }}"></button>{% endfor %}</div>{% endif %}
+      {% else %}<img src="{{ original.url }}" alt="" style="border-radius:12px">{% endif %}
+      {% if editable %}<div id="recolor" data-image-id="{{ original.id }}" class="row" style="margin-top:12px">
+        <select name="zone" style="width:auto"><option value="wall">{% trans "Murs" %}</option><option value="floor">{% trans "Sol" %}</option></select>
+        <div class="palette">{% for c in current.palette_colors %}<button type="button" class="swatch" style="background:{{ c.hex }}" data-hex="{{ c.hex }}"></button>{% endfor %}</div>
+        <input type="color" value="#d9c7a7" style="width:44px;height:34px;padding:0;border:0" aria-label="{% trans 'Couleur personnalisée' %}">
+        <button class="btn secondary small" type="button" data-apply>{% trans "Recolorer" %}</button></div>{% endif %}
+    </section>{% endif %}
+
+    {% if current %}
+    <section class="card" id="editor" data-image-target data-image-id="{{ after.id|default:'' }}" data-proposal-id="{{ current.id }}" data-budget="{{ p.budget }}" data-editable="{{ editable|yesno:'1,0' }}">
+      <div class="row between"><h2>{% trans "Proposition" %} v{{ current.version }}</h2><span class="badge {{ current.status|status_class }}" data-testid="proposal-status">{% trans current.get_status_display %}</span></div>
+      <div class="field"><label>{% trans "Palette" %}</label>
+        <div class="palette" data-palette>{% for c in current.palette_colors %}<div class="col"><input type="color" value="{{ c.hex|lower }}" data-role="{{ c.role|default:'' }}" data-name="{{ c.name|default:'' }}" {% if not editable %}disabled{% endif %} style="width:54px;height:40px;padding:0;border:0"><br>{{ c.name|default:c.hex }}</div>{% endfor %}</div></div>
+      <div class="grid g2">
+        <div class="field"><label for="style">{% trans "Style" %}</label><select id="style" data-style {% if not editable %}disabled{% endif %}><option value="">—</option>{% for s in styles %}<option value="{{ s.name }}" {% if p.style == s.name %}selected{% endif %}>{{ s.name|capfirst }}</option>{% endfor %}</select></div>
+      </div>
+      <table data-items>
+        <thead><tr><th>{% trans "Produit" %}</th><th class="num">{% trans "Prix" %}</th><th class="num">{% trans "Qté" %}</th><th>{% trans "Commentaire" %}</th><th class="num">{% trans "Sous-total" %}</th><th></th></tr></thead>
+        <tbody>{% for it in current.items.all %}
+          <tr data-product-id="{{ it.product.id }}" data-price="{{ it.product.price }}">
+            <td><a href="{% url 'catalog:detail' it.product.id %}" target="_blank">{{ it.product.name }}</a><div class="small muted">{{ it.product.category.name }}{% if it.product.dimensions %} · {{ it.product.dimensions }}{% endif %}</div></td>
+            <td class="num">{{ it.product.price }} DT</td>
+            <td class="num"><input type="number" min="1" max="99" value="{{ it.quantity }}" data-qty {% if not editable %}disabled{% endif %} style="width:70px"></td>
+            <td><input type="text" value="{{ it.comment }}" data-comment maxlength="500" {% if not editable %}disabled{% endif %}></td>
+            <td class="num" data-subtotal>{{ it.subtotal }} DT</td>
+            <td>{% if editable %}<button type="button" class="btn ghost small" data-remove>✕</button>{% endif %}</td>
+          </tr>{% endfor %}</tbody>
+        <tfoot><tr><th colspan="4">{% trans "Total" %}</th><th class="num" data-live-total>{{ current.total }} DT</th><th></th></tr></tfoot>
+      </table>
+      {% if editable %}
+      <div class="row" style="margin-top:12px;position:relative">
+        <input type="search" data-search placeholder="{% trans 'Ajouter un produit du catalogue…' %}" style="flex:1">
+        <select data-search-cat style="width:auto"><option value="">{% trans "Toutes catégories" %}</option>{% for c in categories %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}</select>
+      </div>
+      <div data-results class="stack small" style="margin-top:8px"></div>
+      {% endif %}
+      <div class="field" style="margin-top:14px"><label for="note">{% trans "Notes pour le client" %}</label><textarea id="note" data-note rows="5" {% if not editable %}disabled{% endif %}>{{ current.note }}</textarea></div>
+      {% if editable %}<div class="row">
+        <button class="btn secondary" type="button" data-save data-testid="save-proposal">{% trans "Enregistrer" %}</button>
+        <button class="btn" type="button" data-send data-testid="send-proposal">{% trans "Contrôler et envoyer au client" %}</button>
+      </div>{% elif current.status == 'SENT' %}<p class="badge warn">{% trans "Envoyée : en attente de la réponse du client." %}</p>{% endif %}
+    </section>
+
+    <section class="card"><h2>{% trans "Échanges avec le client" %}</h2>
+      <ul class="timeline">{% for c in current.comments.all %}<li><strong>{{ c.author.name }}</strong> <span class="small muted">{{ c.created_at|date:"d/m/Y H:i" }}</span><div style="white-space:pre-line">{{ c.content }}</div></li>{% empty %}<li class="muted small">{% trans "Aucun message pour l'instant." %}</li>{% endfor %}</ul>
+      <form data-api-form="/api/proposals/{{ current.id }}/comments" class="row" style="margin-top:8px"><input name="content" required placeholder="{% trans 'Écrire au client…' %}" style="flex:1"><button class="btn secondary" type="submit">{% trans "Envoyer" %}</button></form>
+    </section>
+    {% endif %}
+  </div>
+
+  <aside class="stack">
+    <section class="card" id="checks"><h2>{% trans "Contrôle automatique" %}</h2>
+      <p class="small">{% trans "Total" %} : <strong data-total>{{ checks.total }}</strong> DT · {% trans "Reste" %} : <strong data-remaining>{{ checks.remaining }}</strong> DT</p>
+      <p data-ok {% if not checks.ok %}hidden{% endif %}><span class="badge ok">✓ {% trans "Budget et dimensions respectés" %}</span></p>
+      <div data-checks-list>{% if checks.alerts %}<ul class="alerts small">{% for a in checks.alerts %}<li><span class="badge {% if a.level == 'error' %}err{% else %}warn{% endif %}">{% if a.level == 'error' %}✕{% else %}!{% endif %}</span> {{ a.message }}</li>{% endfor %}</ul>{% endif %}</div>
+    </section>
+    <section class="card"><h2>{% trans "Demande du client" %}</h2>
+      <table class="small">
+        <tr><th>{% trans "Style" %}</th><td>{{ p.style|default:"—" }}</td></tr>
+        <tr><th>{% trans "Couleurs aimées" %}</th><td>{{ p.liked_colors|join:", "|default:"—" }}</td></tr>
+        <tr><th>{% trans "À éviter" %}</th><td>{{ p.avoid_colors|join:", "|default:"—" }}</td></tr>
+        <tr><th>{% trans "À conserver" %}</th><td>{{ p.keep_furniture|join:", "|default:"—" }}</td></tr>
+      </table>
+      {% if p.wishes %}<p class="small" style="margin-top:8px;white-space:pre-line">{{ p.wishes }}</p>{% endif %}
+    </section>
+    {% if proposals|length > 1 %}<section class="card"><h2>{% trans "Versions" %}</h2><ul class="timeline small">{% for x in proposals %}<li>v{{ x.version }} · <span class="badge {{ x.status|status_class }}">{% trans x.get_status_display %}</span> · {{ x.total }} DT</li>{% endfor %}</ul></section>{% endif %}
+  </aside>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/architect.js' %}"></script>{% endblock %}

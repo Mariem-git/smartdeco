@@ -1,0 +1,76 @@
+name: smartdeco
+
+x-app: &app
+  build:
+    context: .
+    args:
+      AI: ${AI_BUILD:-lite}
+  restart: unless-stopped
+  env_file: .env
+  environment:
+    POSTGRES_HOST: db
+    REDIS_URL: redis://redis:6379/0
+    MEDIA_ROOT: /data/media
+  volumes:
+    - media:/data/media
+    - models:/home/smartdeco/.cache
+  depends_on:
+    db:
+      condition: service_healthy
+    redis:
+      condition: service_started
+
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-smartdeco}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-smartdeco}
+      POSTGRES_DB: ${POSTGRES_DB:-smartdeco}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-smartdeco}"]
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    volumes:
+      - redisdata:/data
+
+  # Site + API REST (Django, gunicorn)
+  web:
+    <<: *app
+    ports:
+      - "8000:8000"
+
+  # Tâches IA lourdes (brouillon complet, rendu, embeddings)
+  worker:
+    <<: *app
+    command: ["celery", "-A", "config", "worker", "-l", "info", "-c", "2"]
+
+  # Tâches planifiées (corbeille de 30 jours, embeddings manquants)
+  beat:
+    <<: *app
+    command: ["celery", "-A", "config", "beat", "-l", "info", "-s", "/tmp/celerybeat-schedule"]
+
+  # Proxy HTTPS en production (optionnel) : docker compose --profile prod up -d
+  nginx:
+    image: nginx:1.27-alpine
+    profiles: ["prod"]
+    restart: unless-stopped
+    volumes:
+      - ./infra/nginx/smartdeco.conf:/etc/nginx/conf.d/default.conf:ro
+    ports:
+      - "80:80"
+    depends_on:
+      - web
+
+volumes:
+  pgdata:
+  redisdata:
+  media:
+  models:

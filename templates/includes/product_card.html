@@ -1,0 +1,19 @@
+{% load i18n %}<div class="card product">
+  <a class="thumb" href="{% url 'catalog:detail' p.id %}" {% if not p.image %}style="background:{{ p.color_hex|default:'#efe4d2' }}"{% endif %}>
+    {% if p.image %}<img src="{{ p.image }}" alt="{{ p.name }}" loading="lazy">{% else %}<span>{{ p.category.name|first }}</span>{% endif %}
+  </a>
+  <div class="body">
+    <span class="small muted">{{ p.category.name }}</span>
+    <a href="{% url 'catalog:detail' p.id %}"><strong>{{ p.name }}</strong></a>
+    <span class="small muted">{% if p.material %}{{ p.material }}{% endif %}{% if p.dimensions %} · {{ p.dimensions }}{% endif %}</span>
+    <div class="row between" style="margin-top:auto"><span class="price">{{ p.price }} DT</span>
+      {% if p.color_hex %}<span class="swatch" style="background:{{ p.color_hex }}" title="{{ p.color }}"></span>{% endif %}</div>
+    {% if my_projects %}
+    <form data-api-form="" class="row" data-add-to-project data-number="product_id,quantity" style="gap:6px">
+      <input type="hidden" name="product_id" value="{{ p.id }}"><input type="hidden" name="quantity" value="1">
+      <select name="project" aria-label="{% trans 'Projet' %}" style="flex:1;padding:5px">{% for pr in my_projects %}<option value="{{ pr.id }}">{{ pr.name }}</option>{% endfor %}</select>
+      <button class="btn small secondary" type="submit">+</button>
+    </form>
+    {% endif %}
+  </div>
+</div>

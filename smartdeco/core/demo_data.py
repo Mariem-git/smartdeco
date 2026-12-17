@@ -1,0 +1,61 @@
+"""Données de démonstration : comptes, catégories, styles, catalogue (identiques à la version précédente)."""
+# flake8: noqa
+
+STYLES = [
+  ["chaleureux", ["cosy", "chaleureux", "cocooning"], ["#EFE4D2", "#A47148", "#C46A4A"]],
+  ["naturel", ["bois", "lin", "naturel"], ["#EDE6DA", "#C8A27A", "#9CAF88"]],
+  ["scandinave", ["nordique", "épuré", "clair"], ["#F4F2EE", "#D8C3A5", "#A9C6DE"]],
+  ["minimaliste", ["épuré", "simple"], ["#F5F3EF", "#C9C9C7", "#3E4043"]],
+  ["industriel", ["métal", "loft"], ["#C9C9C7", "#6B4A33", "#3E4043"]],
+  ["bohème", ["boho", "rotin", "ethnique"], ["#F2E8D5", "#C8702E", "#7A7A45"]],
+  ["moderne", ["contemporain", "design"], ["#EDEDEB", "#1F2E4A", "#C9A227"]],
+  ["méditerranéen", ["mer", "terre cuite"], ["#F5F0E6", "#C46A4A", "#1F5E66"]],
+  ["tunisien", ["artisanat", "zellige", "oriental"], ["#F6F1E7", "#1F5E66", "#4A6FA5"]],
+]
+
+CATEGORIES = ["Canapés", "Fauteuils", "Tables basses", "Tables", "Chaises", "Rangements", "Luminaires", "Tapis", "Textiles", "Décoration", "Lits", "Peinture"]
+
+# [nom, catégorie, prix, l, p, h, matière, couleur, hex, styles]
+PRODUCTS = [
+  ["Canapé 3 places Lina", "Canapés", 1890, 210, 90, 82, "tissu bouclé", "beige", "#D9C7A7", ["chaleureux", "scandinave"]],
+  ["Canapé d'angle Oslo", "Canapés", 2650, 260, 160, 80, "velours", "gris clair", "#C9C9C7", ["scandinave", "moderne"]],
+  ["Canapé convertible Rio", "Canapés", 1390, 195, 88, 85, "lin", "sauge", "#9CAF88", ["naturel", "bohème"]],
+  ["Fauteuil rotin Djerba", "Fauteuils", 420, 75, 70, 85, "rotin", "bois clair", "#C8A27A", ["bohème", "méditerranéen", "tunisien"]],
+  ["Fauteuil velours Nora", "Fauteuils", 560, 72, 75, 80, "velours", "terracotta", "#C46A4A", ["chaleureux", "moderne"]],
+  ["Fauteuil lounge Bergen", "Fauteuils", 690, 80, 82, 78, "chêne et laine", "blanc cassé", "#EFE9DF", ["scandinave"]],
+  ["Table basse ronde Sidi", "Tables basses", 340, 80, 80, 40, "chêne massif", "bois", "#A47148", ["naturel", "chaleureux"]],
+  ["Table basse métal Loft", "Tables basses", 290, 100, 55, 42, "acier et manguier", "noir", "#1E1E1E", ["industriel"]],
+  ["Table basse marbre Carthage", "Tables basses", 780, 90, 90, 35, "marbre", "blanc", "#F5F3EF", ["moderne", "minimaliste"]],
+  ["Table à manger Hammamet", "Tables", 990, 180, 90, 75, "frêne", "bois clair", "#C8A27A", ["naturel", "scandinave"]],
+  ["Table extensible Tabarka", "Tables", 1250, 160, 90, 76, "noyer", "noyer", "#6B4A33", ["classique", "chaleureux"]],
+  ["Chaise Bistro", "Chaises", 120, 45, 50, 82, "hêtre", "noir", "#1E1E1E", ["industriel", "moderne"]],
+  ["Chaise paillée Kairouan", "Chaises", 145, 44, 48, 85, "bois et paille", "bois", "#A47148", ["méditerranéen", "naturel"]],
+  ["Chaise scandinave Fjord", "Chaises", 99, 46, 52, 80, "polypropylène et hêtre", "blanc", "#F5F3EF", ["scandinave"]],
+  ["Buffet bas Médina", "Rangements", 840, 160, 45, 75, "bois sculpté", "bois", "#A47148", ["tunisien", "classique"]],
+  ["Étagère murale Atlas", "Rangements", 230, 120, 25, 180, "métal et pin", "noir", "#1E1E1E", ["industriel"]],
+  ["Meuble TV Sahel", "Rangements", 560, 180, 40, 50, "chêne", "bois clair", "#C8A27A", ["scandinave", "naturel"]],
+  ["Commode 3 tiroirs Nabeul", "Rangements", 480, 90, 45, 85, "pin peint", "bleu canard", "#1F5E66", ["méditerranéen", "tunisien"]],
+  ["Lampadaire arc Luna", "Luminaires", 310, 40, 120, 190, "laiton", "doré", "#C69A3E", ["moderne", "art déco"]],
+  ["Suspension rotin Sousse", "Luminaires", 165, 50, 50, 35, "rotin", "bois clair", "#C8A27A", ["bohème", "naturel"]],
+  ["Lampe à poser céramique Nabeul", "Luminaires", 95, 25, 25, 45, "céramique", "terracotta", "#C46A4A", ["méditerranéen", "tunisien"]],
+  ["Suspension métal Factory", "Luminaires", 140, 35, 35, 30, "acier", "anthracite", "#3E4043", ["industriel"]],
+  ["Tapis berbère Atlas", "Tapis", 520, 200, 140, 1, "laine", "crème", "#F2E8D5", ["bohème", "tunisien", "naturel"]],
+  ["Tapis kilim Gafsa", "Tapis", 380, 170, 120, 1, "laine tissée", "rouge", "#B23A3A", ["tunisien", "bohème"]],
+  ["Tapis jute Naturel", "Tapis", 210, 160, 230, 1, "jute", "sable", "#CDB891", ["naturel", "scandinave"]],
+  ["Tapis graphique Nord", "Tapis", 260, 160, 230, 1, "polypropylène", "gris", "#9A9A9A", ["scandinave", "moderne"]],
+  ["Coussin lin lavé (x2)", "Textiles", 55, 45, 45, 10, "lin", "sauge", "#9CAF88", ["naturel", "scandinave"]],
+  ["Coussin velours (x2)", "Textiles", 60, 45, 45, 10, "velours", "moutarde", "#C9A227", ["chaleureux", "moderne"]],
+  ["Plaid laine Matmata", "Textiles", 85, 130, 170, 1, "laine", "beige", "#D9C7A7", ["chaleureux", "tunisien"]],
+  ["Rideaux voilage lin (paire)", "Textiles", 120, 140, 1, 260, "lin", "blanc cassé", "#EFE9DF", ["naturel", "minimaliste"]],
+  ["Miroir rond Soleil", "Décoration", 140, 80, 3, 80, "rotin", "bois clair", "#C8A27A", ["bohème", "méditerranéen"]],
+  ["Vase terre cuite Guellala", "Décoration", 45, 20, 20, 35, "terre cuite", "terracotta", "#C46A4A", ["méditerranéen", "tunisien"]],
+  ["Cadre affiche abstraite", "Décoration", 70, 50, 2, 70, "chêne", "beige", "#D9C7A7", ["moderne", "scandinave"]],
+  ["Plante olivier artificiel", "Décoration", 160, 40, 40, 150, "polyester", "vert olive", "#7A7A45", ["méditerranéen", "naturel"]],
+  ["Lit 160 Carthage", "Lits", 1150, 170, 210, 100, "chêne", "bois clair", "#C8A27A", ["scandinave", "naturel"]],
+  ["Tête de lit cannage", "Lits", 390, 165, 8, 120, "cannage", "bois", "#A47148", ["bohème", "méditerranéen"]],
+  ["Table de chevet Tozeur", "Rangements", 150, 45, 35, 50, "manguier", "bois", "#A47148", ["naturel", "bohème"]],
+  ["Peinture murale mate 2,5 L — Lin", "Peinture", 89, 20, 20, 20, "acrylique", "lin", "#E3D9C6", ["naturel", "scandinave", "chaleureux"]],
+  ["Peinture murale mate 2,5 L — Sauge", "Peinture", 89, 20, 20, 20, "acrylique", "sauge", "#9CAF88", ["naturel", "bohème"]],
+  ["Peinture murale mate 2,5 L — Terracotta", "Peinture", 95, 20, 20, 20, "acrylique", "terracotta", "#C46A4A", ["chaleureux", "méditerranéen"]],
+  ["Peinture murale mate 2,5 L — Bleu canard", "Peinture", 95, 20, 20, 20, "acrylique", "bleu canard", "#1F5E66", ["tunisien", "moderne"]],
+]

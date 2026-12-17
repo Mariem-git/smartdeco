@@ -1,0 +1,32 @@
+{% extends "base.html" %}{% load i18n deco %}
+{% block title %}{% trans "Mes projets" %}{% endblock %}
+{% block content %}
+<div class="row between"><h1>{% trans "Mes projets" %}</h1>
+  <div class="row"><a class="btn secondary" href="{% url 'agent:chat' %}">{% trans "Créer avec l'assistant" %}</a><a class="btn" href="{% url 'projects:new' %}">{% trans "Nouveau projet" %}</a></div></div>
+<div class="tabs">
+  <a href="?vue=actifs" {% if view == 'actifs' %}class="active"{% endif %}>{% trans "En cours" %}</a>
+  <a href="?vue=archives" {% if view == 'archives' %}class="active"{% endif %}>{% trans "Archivés" %}</a>
+  <a href="?vue=corbeille" {% if view == 'corbeille' %}class="active"{% endif %}>{% trans "Corbeille" %}</a>
+</div>
+<form method="get" class="row" style="margin-bottom:16px"><input type="hidden" name="vue" value="{{ view }}">
+  <input type="search" name="q" value="{{ request.GET.q }}" placeholder="{% trans 'Rechercher un projet' %}" style="max-width:280px">
+  <select name="statut" style="max-width:220px"><option value="">{% trans "Tous les statuts" %}</option>{% for v, l in statuses %}<option value="{{ v }}" {% if request.GET.statut == v %}selected{% endif %}>{% trans l %}</option>{% endfor %}</select>
+  <button class="btn secondary" type="submit">{% trans "Filtrer" %}</button></form>
+{% if view == 'corbeille' %}<p class="muted small">{% trans "Les projets restent 30 jours dans la corbeille avant suppression définitive." %}</p>{% endif %}
+{% if projects %}
+<div class="grid g3">
+  {% for p in projects %}
+  <a class="card project-card" href="{% url 'projects:detail' p.id %}" data-testid="project-card">
+    <div class="cover">{% with img=p.images.all|last %}{% if img %}<img src="{{ img.url }}" alt="" loading="lazy">{% endif %}{% endwith %}</div>
+    <div class="body">
+      <div class="row between"><strong>{{ p.name }}</strong><span class="badge {{ p.status|status_class }}">{% trans p.get_status_display %}</span></div>
+      <div class="small muted">{{ p.room_type|default:_("pièce") }} · {{ p.style|default:_("style libre") }} · {{ p.budget }} DT</div>
+      <div class="small muted">{% if p.mode == 'WITH_ARCHITECT' %}{% trans "Avec architecte" %}{% if p.architect %} : {{ p.architect.name }}{% endif %}{% else %}{% trans "Brouillon IA seul" %}{% endif %} · {{ p.updated_at|date:"d/m/Y" }}</div>
+    </div>
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card empty"><p>{% trans "Aucun projet ici pour le moment." %}</p>{% if view == 'actifs' %}<a class="btn" href="{% url 'projects:new' %}">{% trans "Créer mon premier projet" %}</a>{% endif %}</div>
+{% endif %}
+{% endblock %}
