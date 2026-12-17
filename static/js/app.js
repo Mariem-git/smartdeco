@@ -40,7 +40,7 @@ function flash(text, kind = "error") {
   li.textContent = text;
   box.appendChild(li);
   li.scrollIntoView({ block: "nearest", behavior: "smooth" });
-  setTimeout(() => li.remove(), 9000);
+  setTimeout(() => li.remove(), kind === "error" ? 20000 : 6000);
 }
 window.flash = flash;
 
