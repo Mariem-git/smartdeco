@@ -17,7 +17,7 @@
 <div class="grid g3">
   {% for p in projects %}
   <a class="card project-card" href="{% url 'projects:detail' p.id %}" data-testid="project-card">
-    <div class="cover">{% with img=p.images.all|last %}{% if img %}<img src="{{ img.url }}" alt="" loading="lazy">{% endif %}{% endwith %}</div>
+    <div class="cover">{% with img=p.cover %}{% if img %}<img src="{{ img.url }}" alt="" loading="lazy">{% endif %}{% endwith %}</div>
     <div class="body">
       <div class="row between"><strong>{{ p.name }}</strong><span class="badge {{ p.status|status_class }}">{% trans p.get_status_display %}</span></div>
       <div class="small muted">{{ p.room_type|default:_("pièce") }} · {{ p.style|default:_("style libre") }} · {{ p.budget }} DT</div>

@@ -146,6 +146,18 @@ def test_trash_restore_and_duplicate(api):
     assert dup["name"].endswith("(copie)")
 
 
+def test_project_list_with_photo(api, users):
+    from django.test import Client
+
+    client = api("client")
+    pid = new_project(client)
+    client.post(f"/api/projects/{pid}/images", {"file": photo_bytes()}, format="multipart")
+    web = Client()
+    web.force_login(users["client"])
+    html = web.get("/projets/").content.decode()
+    assert "/images/" in html
+
+
 def test_photo_requires_consent(api, users):
     users["client"].photo_consent = False
     users["client"].save()
