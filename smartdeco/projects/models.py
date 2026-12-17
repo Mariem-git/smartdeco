@@ -48,6 +48,12 @@ class Project(models.Model):
         return self.name
 
     @property
+    def cover(self):
+        """Image la plus récente (vignette) ; utilise les images préchargées."""
+        images = list(self.images.all())
+        return max(images, key=lambda i: i.created_at) if images else None
+
+    @property
     def latest_proposal(self):
         return self.proposals.order_by("-version").first()
 
