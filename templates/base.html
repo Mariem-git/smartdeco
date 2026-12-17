@@ -37,7 +37,7 @@
       <form action="{% url 'set_language' %}" method="post" class="inline-form">{% csrf_token %}
         <input type="hidden" name="next" value="{{ request.get_full_path }}">
         <select name="language" aria-label="{% trans 'Langue' %}" data-autosubmit>
-          {% get_available_languages as LANGS %}{% for code, name in LANGS %}<option value="{{ code }}" {% if code == LANG %}selected{% endif %}>{{ name }}</option>{% endfor %}
+          {% get_available_languages as LANGS %}{% get_language_info_list for LANGS as langs %}{% for l in langs %}<option value="{{ l.code }}" {% if l.code == LANG %}selected{% endif %}>{{ l.name_local|capfirst }}</option>{% endfor %}
         </select>
       </form>
       {% if user.is_authenticated %}

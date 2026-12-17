@@ -176,3 +176,4 @@ footer { border-top: 1px solid var(--line); padding: 20px 0; color: var(--muted)
   .nav.open .nav-links { display: flex; }
 }
 @media (max-width: 560px) { .g2, .g3, .g4 { grid-template-columns: 1fr; } .hero h1 { font-size: 1.8rem; } }
+[hidden] { display: none !important; }
