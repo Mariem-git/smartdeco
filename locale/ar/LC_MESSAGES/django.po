@@ -2247,3 +2247,7 @@ msgstr "صُنع باستخدام SmartDeco"
 #: templates/projects/share.html:23
 msgid "créez votre projet gratuitement"
 msgstr "أنشئ مشروعك مجاناً"
+
+#: templates/base.html
+msgid "Fondatrice"
+msgstr "المؤسِّسة"
