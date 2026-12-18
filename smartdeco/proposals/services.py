@@ -1,10 +1,12 @@
 """Architectes et propositions : attribution, révision, contrôle, envoi, réponse du client."""
+
 from __future__ import annotations
 
 import re
 
 from django.db import transaction
 from django.db.models import Count, Q
+from django.utils.translation import gettext as _
 
 from smartdeco.accounts.models import ArchitectProfile, User
 from smartdeco.catalog.models import Product
@@ -15,11 +17,12 @@ from smartdeco.core.errors import BadRequest, Conflict, Forbidden, NotFound
 from smartdeco.projects.models import Project
 
 from .models import Proposal, ProposalComment, ProposalItem, ShoppingItem
-from django.utils.translation import gettext as _
 
 
 def list_architects(city: str = "", specialty: str = ""):
-    qs = ArchitectProfile.objects.select_related("user").filter(validated=True, active=True, available=True, user__status=User.Status.ACTIVE)
+    qs = ArchitectProfile.objects.select_related("user").filter(
+        validated=True, active=True, available=True, user__status=User.Status.ACTIVE
+    )
     if city:
         qs = qs.filter(city__iexact=city)
     if specialty:
@@ -32,17 +35,33 @@ def auto_assign(project: Project):
     candidates = list(list_architects())
     if not candidates:
         return None
-    loads = dict(Project.objects.filter(architect_id__in=[c.user_id for c in candidates], status__in=["IN_REVIEW", "PROPOSAL_SENT"], deleted_at__isnull=True)
-                 .values_list("architect_id").annotate(n=Count("id")))
+    loads = dict(
+        Project.objects.filter(
+            architect_id__in=[c.user_id for c in candidates], status__in=["IN_REVIEW", "PROPOSAL_SENT"], deleted_at__isnull=True
+        )
+        .values_list("architect_id")
+        .annotate(n=Count("id"))
+    )
     wanted = {s.lower() for s in (project.room_type, project.style) if s}
     candidates.sort(key=lambda c: (-int(any(s.lower() in wanted for s in c.specialties)), loads.get(c.user_id, 0)))
     return candidates[0].user_id
 
 
 def _copy_version(src: Proposal, architect_id, status=Proposal.Status.IN_REVIEW) -> Proposal:
-    new = Proposal.objects.create(project_id=src.project_id, architect_id=architect_id, version=src.version + 1, status=status, note=src.note,
-                                  palette=src.palette, image_id=src.image_id, estimated_budget=src.estimated_budget, checks=src.checks)
-    ProposalItem.objects.bulk_create([ProposalItem(proposal=new, product_id=i.product_id, quantity=i.quantity, comment=i.comment) for i in src.items.all()])
+    new = Proposal.objects.create(
+        project_id=src.project_id,
+        architect_id=architect_id,
+        version=src.version + 1,
+        status=status,
+        note=src.note,
+        palette=src.palette,
+        image_id=src.image_id,
+        estimated_budget=src.estimated_budget,
+        checks=src.checks,
+    )
+    ProposalItem.objects.bulk_create(
+        [ProposalItem(proposal=new, product_id=i.product_id, quantity=i.quantity, comment=i.comment) for i in src.items.all()]
+    )
     return new
 
 
@@ -74,7 +93,12 @@ def request_architect(user, project_id, architect_id=None) -> Project:
 def architect_projects(user):
     if not user.is_architect:
         raise Forbidden(_("Réservé aux architectes"))
-    return Project.objects.filter(architect=user, deleted_at__isnull=True).select_related("user").prefetch_related("images", "proposals").order_by("-updated_at")
+    return (
+        Project.objects.filter(architect=user, deleted_at__isnull=True)
+        .select_related("user")
+        .prefetch_related("images", "proposals")
+        .order_by("-updated_at")
+    )
 
 
 def get_proposal(user, proposal_id) -> Proposal:
@@ -87,8 +111,20 @@ def get_proposal(user, proposal_id) -> Proposal:
 
 def compute_checks(proposal: Proposal) -> dict:
     items = proposal.items.select_related("product")
-    return check_proposal(proposal.project.budget, proposal.project.surface,
-                          [{"name": i.product.name, "price": i.product.price, "quantity": i.quantity, "width_cm": i.product.width_cm, "depth_cm": i.product.depth_cm} for i in items])
+    return check_proposal(
+        proposal.project.budget,
+        proposal.project.surface,
+        [
+            {
+                "name": i.product.name,
+                "price": i.product.price,
+                "quantity": i.quantity,
+                "width_cm": i.product.width_cm,
+                "depth_cm": i.product.depth_cm,
+            }
+            for i in items
+        ],
+    )
 
 
 def update_proposal(user, proposal_id, note=None, palette=None, style=None, items=None, image_id=None) -> Proposal:
@@ -114,7 +150,9 @@ def update_proposal(user, proposal_id, note=None, palette=None, style=None, item
             proposal.note = note[:5000]
         if palette is not None:
             colors = palette.get("colors") if isinstance(palette, dict) else None
-            if not isinstance(colors, list) or not all(isinstance(c, dict) and re.match(r"^#[0-9A-Fa-f]{6}$", str(c.get("hex", ""))) for c in colors):
+            if not isinstance(colors, list) or not all(
+                isinstance(c, dict) and re.match(r"^#[0-9A-Fa-f]{6}$", str(c.get("hex", ""))) for c in colors
+            ):
                 raise BadRequest(_("Palette invalide"))
             proposal.palette = {"colors": [{k: c[k] for k in ("hex", "role", "name") if c.get(k)} for c in colors][:8]}
         if image_id:
@@ -180,7 +218,9 @@ def respond(user, proposal_id, decision: str, comment: str = "") -> Proposal:
             merged: dict[int, int] = {}
             for i in proposal.items.all():
                 merged[i.product_id] = merged.get(i.product_id, 0) + i.quantity
-            ShoppingItem.objects.bulk_create([ShoppingItem(project=project, product_id=p, quantity=q, frozen=True) for p, q in merged.items()])
+            ShoppingItem.objects.bulk_create(
+                [ShoppingItem(project=project, product_id=p, quantity=q, frozen=True) for p, q in merged.items()]
+            )
             project.status = Project.Status.ACCEPTED
         elif target == "REJECTED":
             project.status = Project.Status.REJECTED
@@ -214,5 +254,9 @@ def architect_stats(user) -> dict:
     by_status = dict(Project.objects.filter(architect=user, deleted_at__isnull=True).values_list("status").annotate(n=Count("id")))
     sent = Proposal.objects.filter(architect=user, status__in=["SENT", "ACCEPTED", "REJECTED", "CHANGES_REQUESTED"]).count()
     accepted = Proposal.objects.filter(architect=user, status="ACCEPTED").count()
-    return {"projects_by_status": by_status, "proposals_sent": sent, "acceptance_rate": round(accepted / sent * 100) if sent else None,
-            "to_review": Proposal.objects.filter(Q(architect=user) & Q(status="IN_REVIEW")).count()}
+    return {
+        "projects_by_status": by_status,
+        "proposals_sent": sent,
+        "acceptance_rate": round(accepted / sent * 100) if sent else None,
+        "to_review": Proposal.objects.filter(Q(architect=user) & Q(status="IN_REVIEW")).count(),
+    }

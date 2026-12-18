@@ -1,4 +1,5 @@
 """CLIP : classification zéro-shot (type de pièce, style) et embeddings 512-d pour pgvector."""
+
 from __future__ import annotations
 
 import io
@@ -78,12 +79,12 @@ def embed_images(images: list[Image.Image]) -> np.ndarray:
 
 def zero_shot(image: Image.Image, labels: dict[str, str], template: str) -> list[dict]:
     img = embed_images([image])[0]
-    txt = embed_texts([template.format(l) for l in labels])
+    txt = embed_texts([template.format(label) for label in labels])
     logits = 100.0 * txt @ img
     probs = np.exp(logits - logits.max())
     probs /= probs.sum()
-    ranked = sorted(zip(labels.values(), probs), key=lambda x: -x[1])
-    return [{"label": l, "score": round(float(p), 4)} for l, p in ranked]
+    ranked = sorted(zip(labels.values(), probs, strict=True), key=lambda x: -x[1])
+    return [{"label": name, "score": round(float(p), 4)} for name, p in ranked]
 
 
 def classify_room(image: Image.Image) -> list[dict]:

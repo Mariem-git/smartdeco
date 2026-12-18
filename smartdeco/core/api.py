@@ -1,5 +1,7 @@
 """Réponses d'erreur homogènes pour l'API REST."""
-from django.core.exceptions import PermissionDenied, ValidationError as DjangoValidationError
+
+from django.core.exceptions import PermissionDenied
+from django.core.exceptions import ValidationError as DjangoValidationError
 from django.http import Http404
 from rest_framework import exceptions, status
 from rest_framework.response import Response
@@ -12,7 +14,14 @@ def exception_handler(exc, context):
     if isinstance(exc, DomainError):
         return Response({"error": exc.code, "message": exc.message, "details": exc.details}, status=exc.status)
     if isinstance(exc, DjangoValidationError):
-        return Response({"error": "validation", "message": "Données invalides", "details": exc.message_dict if hasattr(exc, "message_dict") else exc.messages}, status=422)
+        return Response(
+            {
+                "error": "validation",
+                "message": "Données invalides",
+                "details": exc.message_dict if hasattr(exc, "message_dict") else exc.messages,
+            },
+            status=422,
+        )
     response = drf_handler(exc, context)
     if response is None:
         return None

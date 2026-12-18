@@ -26,6 +26,9 @@ class Conversation(models.Model):
         db_table = "conversations"
         ordering = ["-created_at"]
 
+    def __str__(self):
+        return f"Conversation {self.pk}"
+
 
 class Message(models.Model):
     """Table 14 — message du client, de l'agent, ou résultat d'outil."""
@@ -44,3 +47,6 @@ class Message(models.Model):
     class Meta:
         db_table = "messages"
         ordering = ["created_at", "id"]
+
+    def __str__(self):
+        return f"{self.role} : {self.content[:40]}"

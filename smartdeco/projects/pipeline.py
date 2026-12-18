@@ -8,6 +8,7 @@ Pipeline du brouillon IA (section 6), exécuté par un worker Celery :
 6. rédaction de la note de présentation
 7. contrôle automatique, enregistrement de la version, notification
 """
+
 from __future__ import annotations
 
 import json
@@ -68,8 +69,12 @@ def run_draft(job: GenerationJob, progress) -> dict:
         max_side = round(math.sqrt(surface * 10_000) * 0.9) if surface else None
         products = recommend(
             text=f"{room} style {style}. {project.wishes}. Couleurs : {', '.join(c.get('name') or c['hex'] for c in palette)}",
-            budget=project.budget, style_name=style, color_hexes=[c["hex"] for c in palette], avoid_colors=project.avoid_colors,
-            max_width_cm=max_side, max_depth_cm=max_side,
+            budget=project.budget,
+            style_name=style,
+            color_hexes=[c["hex"] for c in palette],
+            avoid_colors=project.avoid_colors,
+            max_width_cm=max_side,
+            max_depth_cm=max_side,
         )
 
         progress(80, "Rédaction de la note de présentation")
@@ -80,26 +85,47 @@ def run_draft(job: GenerationJob, progress) -> dict:
 
     progress(90, "Contrôle et enregistrement")
     analysis = result["analysis"] or {}
-    checks = check_proposal(project.budget, project.surface or analysis.get("estimated_surface_m2"),
-                            [{"name": p["name"], "price": p["price"], "quantity": 1, "width_cm": p["width_cm"], "depth_cm": p["depth_cm"]} for p in result["products"]])
+    checks = check_proposal(
+        project.budget,
+        project.surface or analysis.get("estimated_surface_m2"),
+        [
+            {"name": p["name"], "price": p["price"], "quantity": 1, "width_cm": p["width_cm"], "depth_cm": p["depth_cm"]}
+            for p in result["products"]
+        ],
+    )
 
     with transaction.atomic():
         image = None
         if result["recolored"]:
             image = Image.objects.create(
-                project=project, type=Image.Type.RECOLORED, file=result["recolored"]["key"],
-                version=project.images.filter(type=Image.Type.RECOLORED).count() + 1, parent=original,
-                width=result["recolored"]["width"], height=result["recolored"]["height"], quality_score=analysis.get("quality_score"),
+                project=project,
+                type=Image.Type.RECOLORED,
+                file=result["recolored"]["key"],
+                version=project.images.filter(type=Image.Type.RECOLORED).count() + 1,
+                parent=original,
+                width=result["recolored"]["width"],
+                height=result["recolored"]["height"],
+                quality_score=analysis.get("quality_score"),
                 meta={"masks": result["masks"], "palette": result["palette"]},
             )
         if original:
             original.meta = {**original.meta, "masks": result["masks"]}
             original.save(update_fields=["meta"])
         version = (project.proposals.aggregate(v=Max("version"))["v"] or 0) + 1
-        proposal = Proposal.objects.create(project=project, version=version, status=Proposal.Status.AI_DRAFT, note=result["note"],
-                                           palette={"colors": result["palette"]}, image=image, estimated_budget=checks["total"], checks=checks)
+        proposal = Proposal.objects.create(
+            project=project,
+            version=version,
+            status=Proposal.Status.AI_DRAFT,
+            note=result["note"],
+            palette={"colors": result["palette"]},
+            image=image,
+            estimated_budget=checks["total"],
+            checks=checks,
+        )
         ProposalItem.objects.bulk_create([ProposalItem(proposal=proposal, product_id=p["id"], quantity=1) for p in result["products"]])
-        project.status = Project.Status.IN_REVIEW if project.mode == Project.Mode.WITH_ARCHITECT and project.architect_id else Project.Status.DRAFT_READY
+        project.status = (
+            Project.Status.IN_REVIEW if project.mode == Project.Mode.WITH_ARCHITECT and project.architect_id else Project.Status.DRAFT_READY
+        )
         project.palette = {"colors": result["palette"]}
         if result["analysis"]:
             project.analysis = result["analysis"]
@@ -121,15 +147,29 @@ def write_note(name, room, style, budget, palette, products, keep) -> str:
     )
     try:
         res = llm.chat(
-            model=get_ai_settings()["llm_model"], temperature=0.5, max_tokens=400,
+            model=get_ai_settings()["llm_model"],
+            temperature=0.5,
+            max_tokens=400,
             messages=[
-                {"role": "system", "content": "Tu es décorateur d'intérieur. Rédige une note de présentation de 80 à 120 mots, en français, chaleureuse et concrète. Cite uniquement les produits fournis, avec leur nom exact. N'invente aucun prix ni produit."},
-                {"role": "user", "content": json.dumps({
-                    "piece": room, "style": style, "budget": budget, "total": total,
-                    "palette": [{"hex": c["hex"], "nom": c.get("name"), "role": c.get("role")} for c in palette],
-                    "produits": [{"nom": p["name"], "prix": p["price"], "categorie": p["category"]} for p in products],
-                    "meubles_conserves": keep,
-                }, ensure_ascii=False)},
+                {
+                    "role": "system",
+                    "content": "Tu es décorateur d'intérieur. Rédige une note de présentation de 80 à 120 mots, en français, chaleureuse et concrète. Cite uniquement les produits fournis, avec leur nom exact. N'invente aucun prix ni produit.",
+                },
+                {
+                    "role": "user",
+                    "content": json.dumps(
+                        {
+                            "piece": room,
+                            "style": style,
+                            "budget": budget,
+                            "total": total,
+                            "palette": [{"hex": c["hex"], "nom": c.get("name"), "role": c.get("role")} for c in palette],
+                            "produits": [{"nom": p["name"], "prix": p["price"], "categorie": p["category"]} for p in products],
+                            "meubles_conserves": keep,
+                        },
+                        ensure_ascii=False,
+                    ),
+                },
             ],
         )
         return (res["content"] or "").strip() or fallback

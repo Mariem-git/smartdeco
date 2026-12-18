@@ -19,10 +19,19 @@ def catalog_view(request):
     my_projects = []
     if request.user.is_authenticated and request.user.is_client:
         my_projects = Project.objects.filter(user=request.user, deleted_at__isnull=True, archived=False).order_by("-updated_at")[:20]
-    return render(request, "catalog/list.html", {
-        "page": page, "total": pager.count, "categories": Category.objects.all(), "styles": Style.objects.all(),
-        "f": request.GET, "query": query.urlencode(), "my_projects": my_projects,
-    })
+    return render(
+        request,
+        "catalog/list.html",
+        {
+            "page": page,
+            "total": pager.count,
+            "categories": Category.objects.all(),
+            "styles": Style.objects.all(),
+            "f": request.GET,
+            "query": query.urlencode(),
+            "my_projects": my_projects,
+        },
+    )
 
 
 def product_view(request, pk):

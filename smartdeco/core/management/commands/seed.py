@@ -1,4 +1,5 @@
 """python manage.py seed — comptes de démonstration, styles, catégories et catalogue (avec embeddings)."""
+
 import random
 import re
 import unicodedata
@@ -28,17 +29,35 @@ class Command(BaseCommand):
             accounts = [
                 ("admin@smartdeco.tn", {"name": "Admin SmartDeco", "role": "ADMIN", "is_staff": True, "is_superuser": True}),
                 ("architecte@smartdeco.tn", {"name": "Sarra Ben Ali", "role": "ARCHITECT", "city": "Tunis"}),
-                ("client@smartdeco.tn", {"name": "Youssef Trabelsi", "role": "CLIENT", "city": "Sousse", "preferred_styles": ["chaleureux"],
-                                         "average_budget": 2000, "favorite_colors": ["#D9C7A7"], "photo_consent": True}),
+                (
+                    "client@smartdeco.tn",
+                    {
+                        "name": "Youssef Trabelsi",
+                        "role": "CLIENT",
+                        "city": "Sousse",
+                        "preferred_styles": ["chaleureux"],
+                        "average_budget": 2000,
+                        "favorite_colors": ["#D9C7A7"],
+                        "photo_consent": True,
+                    },
+                ),
             ]
             for email, fields in accounts:
                 user, _ = User.objects.update_or_create(email=email, defaults={**fields, "status": "ACTIVE"})
                 user.set_password(PASSWORD)
                 user.save()
             arch = User.objects.get(email="architecte@smartdeco.tn")
-            ArchitectProfile.objects.update_or_create(user=arch, defaults={
-                "bio": "Architecte d'intérieur, 8 ans d'expérience en résidentiel.", "specialties": ["salon", "chambre", "chaleureux", "tunisien"],
-                "city": "Tunis", "validated": True, "active": True, "available": True})
+            ArchitectProfile.objects.update_or_create(
+                user=arch,
+                defaults={
+                    "bio": "Architecte d'intérieur, 8 ans d'expérience en résidentiel.",
+                    "specialties": ["salon", "chambre", "chaleureux", "tunisien"],
+                    "city": "Tunis",
+                    "validated": True,
+                    "active": True,
+                    "available": True,
+                },
+            )
 
             styles = {}
             for name, keywords, palette in STYLES:
@@ -50,13 +69,27 @@ class Command(BaseCommand):
                 if Product.objects.filter(name=name).exists():
                     continue
                 p = Product.objects.create(
-                    name=name, price=price, width_cm=w, depth_cm=d, height_cm=h, material=material, color=color, color_hex=hex_,
-                    stock=10 + rng.randrange(30), supplier="Démo Mobilier", buy_url=f"https://example.com/produits/{slug(name)}",
-                    description=f"{name} en {material}, coloris {color}.", category=cats[cat])
+                    name=name,
+                    price=price,
+                    width_cm=w,
+                    depth_cm=d,
+                    height_cm=h,
+                    material=material,
+                    color=color,
+                    color_hex=hex_,
+                    stock=10 + rng.randrange(30),
+                    supplier="Démo Mobilier",
+                    buy_url=f"https://example.com/produits/{slug(name)}",
+                    description=f"{name} en {material}, coloris {color}.",
+                    category=cats[cat],
+                )
                 p.styles.set([styles[s] for s in st if s in styles])
                 created.append(p)
         for p in Product.objects.select_related("category").filter(embedding__isnull=True):
             safe_embed(p)
-        self.stdout.write(self.style.SUCCESS(
-            f"Données prêtes : {Product.objects.count()} produits ({len(created)} ajoutés), {len(CATEGORIES)} catégories, {len(STYLES)} styles."))
+        self.stdout.write(
+            self.style.SUCCESS(
+                f"Données prêtes : {Product.objects.count()} produits ({len(created)} ajoutés), {len(CATEGORIES)} catégories, {len(STYLES)} styles."
+            )
+        )
         self.stdout.write(f"Comptes (mot de passe {PASSWORD}) : admin@smartdeco.tn, architecte@smartdeco.tn, client@smartdeco.tn")

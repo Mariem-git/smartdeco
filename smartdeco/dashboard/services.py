@@ -1,4 +1,5 @@
 """Tableau de bord admin (4.6), indicateurs (5.7, 11.2, 12.2), export PDF et lien de partage."""
+
 from __future__ import annotations
 
 import io
@@ -10,6 +11,7 @@ from django.core.files.storage import default_storage
 from django.db.models import Avg, Count, Q
 from django.db.models.functions import TruncDay
 from django.utils import timezone
+from django.utils.translation import gettext as _
 
 from smartdeco.accounts.models import User
 from smartdeco.agent.models import Conversation, Message
@@ -18,7 +20,6 @@ from smartdeco.core.domain import citation_validity, mean, meets_target, percent
 from smartdeco.core.errors import BadRequest, Forbidden, NotFound
 from smartdeco.projects.models import GenerationJob, Image, Project
 from smartdeco.proposals.models import Proposal, ProposalItem
-from django.utils.translation import gettext as _
 
 
 def stats(user, days: int = 30) -> dict:
@@ -33,17 +34,30 @@ def stats(user, days: int = 30) -> dict:
     up, down = thumbs.get(1, 0), thumbs.get(-1, 0)
     with_prop = Project.objects.filter(created_at__gte=since, proposals__isnull=False).distinct().count()
     accepted = Project.objects.filter(created_at__gte=since, status="ACCEPTED").count()
-    per_day = (jobs.filter(type="DRAFT").annotate(day=TruncDay("created_at")).values("day").annotate(count=Count("id")).order_by("day"))
+    per_day = jobs.filter(type="DRAFT").annotate(day=TruncDay("created_at")).values("day").annotate(count=Count("id")).order_by("day")
     return {
         "period_days": days,
         "users": dict(User.objects.values_list("role").annotate(n=Count("id"))),
-        "active_users": User.objects.filter(Q(projects__updated_at__gte=since) | Q(conversations__created_at__gte=since)).distinct().count(),
+        "active_users": User.objects.filter(Q(projects__updated_at__gte=since) | Q(conversations__created_at__gte=since))
+        .distinct()
+        .count(),
         "drafts_per_day": [{"day": r["day"].date().isoformat(), "count": r["count"]} for r in per_day],
         "avg_draft_seconds": round(avg / 1000, 1) if avg else None,
         "failure_rate": round(failed / total_jobs * 100, 1) if total_jobs else 0,
-        "top_styles": list(Project.objects.filter(created_at__gte=since).exclude(style="").values("style").annotate(count=Count("id")).order_by("-count")[:8]),
+        "top_styles": list(
+            Project.objects.filter(created_at__gte=since)
+            .exclude(style="")
+            .values("style")
+            .annotate(count=Count("id"))
+            .order_by("-count")[:8]
+        ),
         "satisfaction": {"up": up, "down": down, "rate": round(up / (up + down) * 100) if up + down else None},
-        "top_products": list(ProposalItem.objects.filter(proposal__created_at__gte=since).values("product_id", "product__name").annotate(count=Count("id")).order_by("-count")[:10]),
+        "top_products": list(
+            ProposalItem.objects.filter(proposal__created_at__gte=since)
+            .values("product_id", "product__name")
+            .annotate(count=Count("id"))
+            .order_by("-count")[:10]
+        ),
         "conversion_rate": round(accepted / with_prop * 100) if with_prop else None,
         "projects_from_agent": Conversation.objects.filter(created_at__gte=since, project__isnull=False).count(),
     }
@@ -59,7 +73,16 @@ def read_eval(name: str):
 
 
 def _ind(key, label, value, unit, target, sample, source):
-    return {"key": key, "label": label, "value": value, "unit": unit, "target": target, "sample": sample, "source": source, "met": meets_target(value, target)}
+    return {
+        "key": key,
+        "label": label,
+        "value": value,
+        "unit": unit,
+        "target": target,
+        "sample": sample,
+        "source": source,
+        "met": meets_target(value, target),
+    }
 
 
 def indicators(days: int = 90) -> dict:
@@ -67,35 +90,124 @@ def indicators(days: int = 90) -> dict:
     convs = Conversation.objects.filter(created_at__gte=since, user__isnull=False)
     created = [c.state or {} for c in convs.filter(status="PROJECT_CREATED", project__isnull=False)]
     ratings = [s["rating"] for s in (c.state or {} for c in convs) if isinstance(s.get("rating"), int)]
-    cit = citation_validity([{"cited": len((m or {}).get("cited", [])), "rejected": (m or {}).get("rejected_citations", 0)}
-                             for m in Message.objects.filter(role="AGENT", created_at__gte=since).exclude(content="").values_list("tool_call", flat=True)])
+    cit = citation_validity(
+        [
+            {"cited": len((m or {}).get("cited", [])), "rejected": (m or {}).get("rejected_citations", 0)}
+            for m in Message.objects.filter(role="AGENT", created_at__gte=since).exclude(content="").values_list("tool_call", flat=True)
+        ]
+    )
     drafts = list(Proposal.objects.filter(status="AI_DRAFT", created_at__gte=since).values_list("estimated_budget", "project__budget"))
     budget_ok = sum(1 for est, b in drafts if est <= b)
 
     agent = [
-        _ind("agent_no_correction", "Projets créés par l'agent sans correction manuelle", ratio(sum(1 for s in created if not s.get("manual_correction")), len(created)), "%", (">=", 80), len(created), "conversations"),
-        _ind("agent_questions", "Nombre moyen de questions posées", mean(s.get("questions_asked", 0) for s in created), "", ("<=", 3), len(created), "conversations"),
-        _ind("agent_citations", "Produits cités qui existent dans le catalogue (avant contrôle)", cit["rate"], "%", (">=", 100), cit["sample"], "messages de l'agent"),
-        _ind("agent_budget", "Budget respecté dans les recommandations", ratio(budget_ok, len(drafts)), "%", (">=", 100), len(drafts), "brouillons IA"),
-        _ind("agent_satisfaction", "Satisfaction des clients sur la conversation", mean(ratings), "/5", (">=", 4), len(ratings), "notes des clients"),
+        _ind(
+            "agent_no_correction",
+            "Projets créés par l'agent sans correction manuelle",
+            ratio(sum(1 for s in created if not s.get("manual_correction")), len(created)),
+            "%",
+            (">=", 80),
+            len(created),
+            "conversations",
+        ),
+        _ind(
+            "agent_questions",
+            "Nombre moyen de questions posées",
+            mean(s.get("questions_asked", 0) for s in created),
+            "",
+            ("<=", 3),
+            len(created),
+            "conversations",
+        ),
+        _ind(
+            "agent_citations",
+            "Produits cités qui existent dans le catalogue (avant contrôle)",
+            cit["rate"],
+            "%",
+            (">=", 100),
+            cit["sample"],
+            "messages de l'agent",
+        ),
+        _ind(
+            "agent_budget",
+            "Budget respecté dans les recommandations",
+            ratio(budget_ok, len(drafts)),
+            "%",
+            (">=", 100),
+            len(drafts),
+            "brouillons IA",
+        ),
+        _ind(
+            "agent_satisfaction",
+            "Satisfaction des clients sur la conversation",
+            mean(ratings),
+            "/5",
+            (">=", 4),
+            len(ratings),
+            "notes des clients",
+        ),
     ]
 
     jobs = GenerationJob.objects.filter(created_at__gte=since)
-    durations = [d / 1000 for d in jobs.filter(type="DRAFT", status="DONE", duration_ms__isnull=False).values_list("duration_ms", flat=True)]
+    durations = [
+        d / 1000 for d in jobs.filter(type="DRAFT", status="DONE", duration_ms__isnull=False).values_list("duration_ms", flat=True)
+    ]
     finished = list(jobs.filter(status__in=["DONE", "FAILED"]).values_list("status", flat=True))
     thumbs = list(Image.objects.filter(thumb__isnull=False, created_at__gte=since).values_list("thumb", "project__mode"))
-    decided = list(Proposal.objects.filter(created_at__gte=since, status__in=["ACCEPTED", "REJECTED", "CHANGES_REQUESTED"], architect__isnull=False).values_list("status", flat=True))
+    decided = list(
+        Proposal.objects.filter(
+            created_at__gte=since, status__in=["ACCEPTED", "REJECTED", "CHANGES_REQUESTED"], architect__isnull=False
+        ).values_list("status", flat=True)
+    )
     retrieval = read_eval("retrieval.json")
     clip = next((m for m in (retrieval or {}).get("models", []) if "clip" in m["model"].lower()), None)
     success = [
-        _ind("draft_time_p95", "Temps d'un brouillon complet (95e centile)", percentile(durations, 95), "s", ("<", 60), len(durations), "tâches de génération"),
+        _ind(
+            "draft_time_p95",
+            "Temps d'un brouillon complet (95e centile)",
+            percentile(durations, 95),
+            "s",
+            ("<", 60),
+            len(durations),
+            "tâches de génération",
+        ),
         _ind("draft_time_avg", "Temps moyen d'un brouillon", mean(durations), "s", ("<", 60), len(durations), "tâches de génération"),
-        _ind("thumbs_up", "Brouillons notés positivement", ratio(sum(1 for t, _ in thumbs if t == 1), len(thumbs)), "%", (">=", 70), len(thumbs), "pouces des clients"),
-        _ind("reco_precision", "Précision de la recommandation (top 5 pertinent)", round(clip["precision_at_5"] * 100, 1) if clip else None, "%", (">=", 80),
-             (retrieval or {}).get("dataset", {}).get("queries", 0), f"jeu de test du {retrieval['date'][:10]}" if retrieval else "commande eval_retrieval non lancée"),
+        _ind(
+            "thumbs_up",
+            "Brouillons notés positivement",
+            ratio(sum(1 for t, _ in thumbs if t == 1), len(thumbs)),
+            "%",
+            (">=", 70),
+            len(thumbs),
+            "pouces des clients",
+        ),
+        _ind(
+            "reco_precision",
+            "Précision de la recommandation (top 5 pertinent)",
+            round(clip["precision_at_5"] * 100, 1) if clip else None,
+            "%",
+            (">=", 80),
+            (retrieval or {}).get("dataset", {}).get("queries", 0),
+            f"jeu de test du {retrieval['date'][:10]}" if retrieval else "commande eval_retrieval non lancée",
+        ),
         {**agent[0], "key": "agent_no_correction_2", "label": "Projets créés par l'agent sans correction"},
-        _ind("acceptance", "Propositions acceptées par les clients", ratio(decided.count("ACCEPTED"), len(decided)), "%", (">=", 50), len(decided), "réponses des clients"),
-        _ind("failure_rate", "Taux d'échec des tâches IA", ratio(finished.count("FAILED"), len(finished)), "%", ("<", 5), len(finished), "tâches de génération"),
+        _ind(
+            "acceptance",
+            "Propositions acceptées par les clients",
+            ratio(decided.count("ACCEPTED"), len(decided)),
+            "%",
+            (">=", 50),
+            len(decided),
+            "réponses des clients",
+        ),
+        _ind(
+            "failure_rate",
+            "Taux d'échec des tâches IA",
+            ratio(finished.count("FAILED"), len(finished)),
+            "%",
+            ("<", 5),
+            len(finished),
+            "tâches de génération",
+        ),
     ]
 
     projects = Project.objects.filter(created_at__gte=since, deleted_at__isnull=True, proposals__isnull=False).distinct()
@@ -106,14 +218,24 @@ def indicators(days: int = 90) -> dict:
         t = [x for x, m in thumbs if m == mode]
         return {"projects": len(ps), "acceptance_rate": ratio(dec.count("ACCEPTED"), len(dec)), "thumbs_up_rate": ratio(t.count(1), len(t))}
 
-    review = [(u - c).total_seconds() / 60 for c, u in Proposal.objects.filter(project__in=projects, architect__isnull=False,
-              status__in=["SENT", "ACCEPTED", "REJECTED", "CHANGES_REQUESTED"]).values_list("created_at", "updated_at")]
+    review = [
+        (u - c).total_seconds() / 60
+        for c, u in Proposal.objects.filter(
+            project__in=projects, architect__isnull=False, status__in=["SENT", "ACCEPTED", "REJECTED", "CHANGES_REQUESTED"]
+        ).values_list("created_at", "updated_at")
+    ]
     return {
-        "period_days": days, "agent": agent, "success": success,
+        "period_days": days,
+        "agent": agent,
+        "success": success,
         "research": {
-            "retrieval": retrieval, "agent_rag": read_eval("agent.json"),
-            "human_in_the_loop": {"ai_only": by_mode("AI_ONLY"), "with_architect": by_mode("WITH_ARCHITECT"),
-                                  "architect_review_minutes": {"mean": mean(review), "median": percentile(review, 50), "sample": len(review)}},
+            "retrieval": retrieval,
+            "agent_rag": read_eval("agent.json"),
+            "human_in_the_loop": {
+                "ai_only": by_mode("AI_ONLY"),
+                "with_architect": by_mode("WITH_ARCHITECT"),
+                "architect_review_minutes": {"mean": mean(review), "median": percentile(review, 50), "sample": len(review)},
+            },
         },
     }
 
@@ -152,9 +274,21 @@ def export_data(p: Project) -> dict:
     palette = ((proposal.palette if proposal else None) or p.palette or {}).get("colors", [])
     shop = list(p.shopping_items.select_related("product"))
     src = shop or (list(proposal.items.all()) if proposal else [])
-    lines = [{"name": i.product.name, "price": i.product.price, "qty": i.quantity, "url": i.product.buy_url, "image": i.product.image} for i in src]
+    lines = [
+        {"name": i.product.name, "price": i.product.price, "qty": i.quantity, "url": i.product.buy_url, "image": i.product.image}
+        for i in src
+    ]
     total = sum(x["price"] * x["qty"] for x in lines)
-    return {"project": p, "proposal": proposal, "before": before, "after": after, "palette": palette, "lines": lines, "total": total, "remaining": p.budget - total}
+    return {
+        "project": p,
+        "proposal": proposal,
+        "before": before,
+        "after": after,
+        "palette": palette,
+        "lines": lines,
+        "total": total,
+        "remaining": p.budget - total,
+    }
 
 
 def moodboard_pdf(p: Project) -> bytes:
@@ -195,7 +329,7 @@ def moodboard_pdf(p: Project) -> bytes:
 
     b, a = img(d["before"]), img(d["after"])
     if b or a:
-        for k, (reader, label, x) in enumerate(((b, "Avant", 40), (a, "Après (proposition)", 305))):
+        for reader, label, x in ((b, "Avant", 40), (a, "Après (proposition)", 305)):
             if reader:
                 c.drawImage(reader, x, y - 190, width=250, height=190, preserveAspectRatio=True, anchor="sw")
                 c.setFont("Helvetica", 9)

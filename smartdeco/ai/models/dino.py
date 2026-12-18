@@ -1,4 +1,5 @@
 """DINOv2 : embeddings d'images auto-supervisés, comparés à CLIP pour l'axe de recherche 2."""
+
 from __future__ import annotations
 
 import threading

@@ -1,7 +1,6 @@
 import numpy as np
 
-from smartdeco.ai.evaluation import evaluate
-from smartdeco.ai.evaluation import average_precision, mean_average_precision, precision_at_k
+from smartdeco.ai.evaluation import average_precision, evaluate, mean_average_precision, precision_at_k
 
 
 def test_precision_at_k():

@@ -7,7 +7,8 @@ git clone <dépôt> && cd smartdeco
 cp .env.example .env
 ```
 Dans `.env` : `DEBUG=false`, une `SECRET_KEY` longue, `ALLOWED_HOSTS=votre-domaine.tn`,
-`CSRF_TRUSTED_ORIGINS=https://votre-domaine.tn`, `APP_URL=https://votre-domaine.tn`, la clé du modèle de langage
+`CSRF_TRUSTED_ORIGINS=https://votre-domaine.tn`, `APP_URL=https://votre-domaine.tn`,
+`SECURE_SSL_REDIRECT=true` et `SECURE_HSTS_SECONDS=31536000` (une fois HTTPS en place), la clé du modèle de langage
 et un serveur SMTP réel (`EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend`, `SMTP_…`, `EMAIL_VERIFICATION=true`).
 
 ```bash

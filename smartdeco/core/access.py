@@ -4,8 +4,10 @@ Matrice des droits (section 2) appliquée à un projet :
 - architecte : lecture sur les projets qui lui sont assignés ;
 - admin : lecture seule.
 """
-from .errors import Forbidden, NotFound
+
 from django.utils.translation import gettext as _
+
+from .errors import Forbidden, NotFound
 
 
 def can_access_project(user, project, access: str) -> bool:

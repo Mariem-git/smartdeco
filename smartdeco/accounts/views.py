@@ -62,9 +62,16 @@ def register_view(request):
             messages.error(request, _("Les deux mots de passe ne correspondent pas."))
         else:
             try:
-                user = services.register(form.get("name", ""), form.get("email", ""), form.get("password", ""), form.get("role", "CLIENT"),
-                                         form.get("city", ""), bool(form.get("photo_consent")), form.get("bio", ""),
-                                         [s.strip() for s in form.get("specialties", "").split(",") if s.strip()])
+                user = services.register(
+                    form.get("name", ""),
+                    form.get("email", ""),
+                    form.get("password", ""),
+                    form.get("role", "CLIENT"),
+                    form.get("city", ""),
+                    bool(form.get("photo_consent")),
+                    form.get("bio", ""),
+                    [s.strip() for s in form.get("specialties", "").split(",") if s.strip()],
+                )
             except DomainError as exc:
                 messages.error(request, _(exc.message))
             else:
@@ -154,13 +161,22 @@ def profile_view(request):
         if action == "password":
             data = {"current_password": request.POST.get("current_password"), "new_password": request.POST.get("new_password")}
         else:
-            data = {"name": request.POST.get("name", ""), "city": request.POST.get("city", ""),
-                    "preferred_styles": request.POST.getlist("preferred_styles"), "favorite_colors": _list(request.POST.get("favorite_colors")),
-                    "average_budget": request.POST.get("average_budget"), "photo_consent": bool(request.POST.get("photo_consent"))}
+            data = {
+                "name": request.POST.get("name", ""),
+                "city": request.POST.get("city", ""),
+                "preferred_styles": request.POST.getlist("preferred_styles"),
+                "favorite_colors": _list(request.POST.get("favorite_colors")),
+                "average_budget": request.POST.get("average_budget"),
+                "photo_consent": bool(request.POST.get("photo_consent")),
+            }
             if user.is_architect:
-                data["architect"] = {"bio": request.POST.get("bio", ""), "specialties": _list(request.POST.get("specialties")),
-                                     "portfolio": _list(request.POST.get("portfolio")), "available": bool(request.POST.get("available")),
-                                     "city": request.POST.get("city", "")}
+                data["architect"] = {
+                    "bio": request.POST.get("bio", ""),
+                    "specialties": _list(request.POST.get("specialties")),
+                    "portfolio": _list(request.POST.get("portfolio")),
+                    "available": bool(request.POST.get("available")),
+                    "city": request.POST.get("city", ""),
+                }
         try:
             services.update_profile(user, data)
         except DomainError as exc:
@@ -172,5 +188,12 @@ def profile_view(request):
                 update_session_auth_hash(request, user)
             messages.success(request, _("Modifications enregistrées."))
         return redirect("accounts:profile")
-    return render(request, "accounts/profile.html", {"styles": Style.objects.all(), "profile": getattr(user, "architect_profile", None),
-                                                     "google_enabled": bool(settings.GOOGLE_CLIENT_ID)})
+    return render(
+        request,
+        "accounts/profile.html",
+        {
+            "styles": Style.objects.all(),
+            "profile": getattr(user, "architect_profile", None),
+            "google_enabled": bool(settings.GOOGLE_CLIENT_ID),
+        },
+    )

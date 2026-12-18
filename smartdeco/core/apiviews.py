@@ -3,6 +3,7 @@ API REST (section 9) — Django REST Framework.
 Authentification : jeton JWT (en-tête « Authorization: Bearer … ») ou session du site.
 Les vues sont minces : toute la logique est dans les services, partagés avec les pages et l'agent.
 """
+
 from __future__ import annotations
 
 import uuid
@@ -10,6 +11,7 @@ import uuid
 from django.contrib.auth import authenticate
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
+from django.utils.translation import gettext as _
 from rest_framework.decorators import api_view, parser_classes, permission_classes, throttle_classes
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.permissions import AllowAny
@@ -31,7 +33,6 @@ from . import serialize as S
 from .access import load_project
 from .errors import BadRequest, Forbidden
 from .runtime import get_ai_settings, update_ai_settings
-from django.utils.translation import gettext as _
 
 
 class AuthThrottle(SimpleRateThrottle):
@@ -61,7 +62,7 @@ def page(request, items, serializer):
     except ValueError as exc:
         raise BadRequest(_("Pagination invalide")) from exc
     items = list(items)
-    return {"items": [serializer(x) for x in items[(p - 1) * size: p * size]], "total": len(items), "page": p, "page_size": size}
+    return {"items": [serializer(x) for x in items[(p - 1) * size : p * size]], "total": len(items), "page": p, "page_size": size}
 
 
 def tokens(user):
@@ -71,13 +72,22 @@ def tokens(user):
 
 # ---------------------------------------------------------------- comptes
 
+
 @api_view(["POST"])
 @permission_classes([AllowAny])
 @throttle_classes([AuthThrottle])
 def auth_register(request):
     d = request.data
-    user = accounts.register(d.get("name", ""), d.get("email", ""), d.get("password", ""), d.get("role", "CLIENT"), d.get("city", ""),
-                             bool(d.get("photo_consent")), d.get("bio", ""), d.get("specialties") or [])
+    user = accounts.register(
+        d.get("name", ""),
+        d.get("email", ""),
+        d.get("password", ""),
+        d.get("role", "CLIENT"),
+        d.get("city", ""),
+        bool(d.get("photo_consent")),
+        d.get("bio", ""),
+        d.get("specialties") or [],
+    )
     if user.status == User.Status.ACTIVE:
         return Response(tokens(user), status=201)
     return Response({"user": S.user(user, private=True), "message": "Un e-mail de confirmation vous a été envoyé."}, status=201)
@@ -143,10 +153,16 @@ def user_detail(request, pk):
 
 # ---------------------------------------------------------------- catalogue
 
+
 @api_view(["GET"])
 @permission_classes([AllowAny])
 def taxonomy(request):
-    return Response({"categories": list(Category.objects.values("id", "name")), "styles": list(Style.objects.values("id", "name", "keywords", "palette"))})
+    return Response(
+        {
+            "categories": list(Category.objects.values("id", "name")),
+            "styles": list(Style.objects.values("id", "name", "keywords", "palette")),
+        }
+    )
 
 
 @api_view(["POST"])
@@ -158,13 +174,31 @@ def taxonomy_create(request, kind):
     if kind == "categories":
         obj, _created = Category.objects.get_or_create(name=name[:60])
     elif kind == "styles":
-        obj, _created = Style.objects.get_or_create(name=name[:60], defaults={"keywords": request.data.get("keywords") or [name.lower()], "palette": request.data.get("palette") or []})
+        obj, _created = Style.objects.get_or_create(
+            name=name[:60],
+            defaults={"keywords": request.data.get("keywords") or [name.lower()], "palette": request.data.get("palette") or []},
+        )
     else:
         raise BadRequest(_("Type inconnu"))
     return Response({"id": obj.id, "name": obj.name}, status=201)
 
 
-PRODUCT_FIELDS = ["name", "description", "price", "width_cm", "depth_cm", "height_cm", "material", "color", "color_hex", "stock", "supplier", "buy_url", "images", "active"]
+PRODUCT_FIELDS = [
+    "name",
+    "description",
+    "price",
+    "width_cm",
+    "depth_cm",
+    "height_cm",
+    "material",
+    "color",
+    "color_hex",
+    "stock",
+    "supplier",
+    "buy_url",
+    "images",
+    "active",
+]
 
 
 def _product_data(d, partial):
@@ -222,6 +256,7 @@ def products_import(request):
 
 # ---------------------------------------------------------------- projets
 
+
 @api_view(["GET", "POST"])
 def projects_list(request):
     u = me(request)
@@ -277,7 +312,9 @@ def project_request_architect(request, pk):
 def project_shopping(request, pk):
     u = me(request)
     if request.method == "POST":
-        s = projects.add_to_shopping_list(u, pk, request.data.get("product_id"), request.data.get("quantity", 1), request.data.get("replace_product_id"))
+        s = projects.add_to_shopping_list(
+            u, pk, request.data.get("product_id"), request.data.get("quantity", 1), request.data.get("replace_product_id")
+        )
     else:
         s = projects.shopping_list(u, pk)
     return Response(S.shopping(s))
@@ -306,9 +343,20 @@ def project_export(request, pk):
 def share(request, token):
     d = dashboard.export_data(dashboard.shared_project(token))
     p = d["project"]
-    return Response({"name": p.name, "room_type": p.room_type, "style": p.style, "budget": p.budget, "palette": d["palette"],
-                     "before": S.image(d["before"]) if d["before"] else None, "after": S.image(d["after"]) if d["after"] else None,
-                     "note": d["proposal"].note if d["proposal"] else "", "items": [{k: v for k, v in x.items()} for x in d["lines"]], "total": d["total"]})
+    return Response(
+        {
+            "name": p.name,
+            "room_type": p.room_type,
+            "style": p.style,
+            "budget": p.budget,
+            "palette": d["palette"],
+            "before": S.image(d["before"]) if d["before"] else None,
+            "after": S.image(d["after"]) if d["after"] else None,
+            "note": d["proposal"].note if d["proposal"] else "",
+            "items": [{k: v for k, v in x.items()} for x in d["lines"]],
+            "total": d["total"],
+        }
+    )
 
 
 @api_view(["POST"])
@@ -321,7 +369,9 @@ def image_recolor(request, pk):
 
 @api_view(["POST"])
 def image_feedback(request, pk):
-    return Response(S.image(projects.set_image_feedback(me(request), pk, int(request.data.get("thumb", 0)), request.data.get("reason", ""))))
+    return Response(
+        S.image(projects.set_image_feedback(me(request), pk, int(request.data.get("thumb", 0)), request.data.get("reason", "")))
+    )
 
 
 @api_view(["DELETE"])
@@ -337,9 +387,12 @@ def job_detail(request, pk):
 
 # ---------------------------------------------------------------- architectes et propositions
 
+
 @api_view(["GET"])
 def architects_list(request):
-    return Response([S.architect(a) for a in proposals.list_architects(request.query_params.get("city", ""), request.query_params.get("specialty", ""))])
+    return Response(
+        [S.architect(a) for a in proposals.list_architects(request.query_params.get("city", ""), request.query_params.get("specialty", ""))]
+    )
 
 
 @api_view(["GET"])
@@ -356,7 +409,9 @@ def proposal_detail(request, pk):
         return Response(status=204)
     if request.method == "PATCH":
         d = request.data
-        x = proposals.update_proposal(u, pk, note=d.get("note"), palette=d.get("palette"), style=d.get("style"), items=d.get("items"), image_id=d.get("image_id"))
+        x = proposals.update_proposal(
+            u, pk, note=d.get("note"), palette=d.get("palette"), style=d.get("style"), items=d.get("items"), image_id=d.get("image_id")
+        )
     else:
         x = proposals.get_proposal(u, pk)
     return Response(S.proposal(x))
@@ -379,6 +434,7 @@ def proposal_comment(request, pk):
 
 
 # ---------------------------------------------------------------- agent conseiller
+
 
 def visitor_id(request):
     if me(request):
@@ -406,8 +462,18 @@ def conversations(request):
         return Response({"id": c.id, "status": c.status, "project_id": c.project_id}, status=201)
     if not u:
         return Response({"items": []})
-    return Response({"items": [{**c, "created_at": S.dt(c["created_at"]), "project": {"id": c["project"].id, "name": c["project"].name} if c["project"] else None}
-                               for c in agent.list_conversations(u)]})
+    return Response(
+        {
+            "items": [
+                {
+                    **c,
+                    "created_at": S.dt(c["created_at"]),
+                    "project": {"id": c["project"].id, "name": c["project"].name} if c["project"] else None,
+                }
+                for c in agent.list_conversations(u)
+            ]
+        }
+    )
 
 
 @api_view(["GET", "DELETE"])
@@ -418,8 +484,16 @@ def conversation_detail(request, pk):
         return Response(status=204)
     h = agent.history(me(request), visitor_id(request), pk)
     c = h["conversation"]
-    return Response({"id": c.id, "status": c.status, "project_id": c.project_id, "rating": (c.state or {}).get("rating"),
-                     "questions_asked": (c.state or {}).get("questions_asked", 0), "messages": h["messages"]})
+    return Response(
+        {
+            "id": c.id,
+            "status": c.status,
+            "project_id": c.project_id,
+            "rating": (c.state or {}).get("rating"),
+            "questions_asked": (c.state or {}).get("questions_asked", 0),
+            "messages": h["messages"],
+        }
+    )
 
 
 @api_view(["POST"])
@@ -428,7 +502,9 @@ def conversation_detail(request, pk):
 @throttle_classes([AgentThrottle])
 def conversation_message(request, pk):
     photo = request.FILES.get("photo")
-    return Response(agent.send_message(me(request), visitor_id(request), pk, request.data.get("content", ""), photo.read() if photo else None))
+    return Response(
+        agent.send_message(me(request), visitor_id(request), pk, request.data.get("content", ""), photo.read() if photo else None)
+    )
 
 
 @api_view(["POST"])
@@ -445,6 +521,7 @@ def conversation_rating(request, pk):
 
 
 # ---------------------------------------------------------------- administration
+
 
 @api_view(["GET"])
 def admin_stats(request):

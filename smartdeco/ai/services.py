@@ -3,6 +3,7 @@ Modules IA intégrés à Django (section 6) : analyse, segmentation, palette, re
 embeddings CLIP pour la recommandation, rendu complet optionnel.
 En mode léger (AI_LITE_MODE=true), aucun modèle PyTorch n'est chargé.
 """
+
 from __future__ import annotations
 
 import base64
@@ -12,6 +13,7 @@ import time
 import httpx
 import numpy as np
 from django.core.cache import cache
+from django.utils.translation import gettext as _
 from PIL import Image
 
 from . import storage
@@ -21,10 +23,18 @@ from .vision.colors import dominant_colors
 from .vision.palette import build_palette, normalize_style
 from .vision.quality import quality_score
 from .vision.recolor import recolor_many
-from django.utils.translation import gettext as _
 
 # Surface typique (m²) par type de pièce, pour l'estimation grossière.
-TYPICAL_SURFACE = {"salon": 22, "chambre": 13, "cuisine": 10, "salle de bain": 6, "bureau": 10, "salle à manger": 15, "entrée": 6, "chambre d'enfant": 11}
+TYPICAL_SURFACE = {
+    "salon": 22,
+    "chambre": 13,
+    "cuisine": 10,
+    "salle de bain": 6,
+    "bureau": 10,
+    "salle à manger": 15,
+    "entrée": 6,
+    "chambre d'enfant": 11,
+}
 
 
 def _segment_cached(key: str, rgb: np.ndarray):
@@ -134,7 +144,12 @@ def render(image_key: str, output_key: str, style: str, prompt: str) -> str:
     r = httpx.post(
         url,
         headers={"authorization": f"Bearer {ai_setting('RENDER_API_KEY')}"},
-        json={"image": data_uri, "prompt": f"interior design photo, {style} style, {prompt}, same room layout, realistic lighting", "negative_prompt": NEGATIVE, "controlnet": "depth"},
+        json={
+            "image": data_uri,
+            "prompt": f"interior design photo, {style} style, {prompt}, same room layout, realistic lighting",
+            "negative_prompt": NEGATIVE,
+            "controlnet": "depth",
+        },
         timeout=170,
     )
     r.raise_for_status()

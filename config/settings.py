@@ -1,4 +1,5 @@
 """Réglages Django de SmartDeco (lus depuis les variables d'environnement / fichier .env)."""
+
 import os
 import sys
 from datetime import timedelta
@@ -104,8 +105,13 @@ if env("DATABASE_URL"):  # hébergeurs (Railway, Render…) : une seule URL post
     from urllib.parse import unquote, urlparse
 
     _u = urlparse(env("DATABASE_URL"))
-    DATABASES["default"].update(NAME=_u.path.lstrip("/"), USER=unquote(_u.username or ""), PASSWORD=unquote(_u.password or ""),
-                                HOST=_u.hostname or "", PORT=str(_u.port or 5432))
+    DATABASES["default"].update(
+        NAME=_u.path.lstrip("/"),
+        USER=unquote(_u.username or ""),
+        PASSWORD=unquote(_u.password or ""),
+        HOST=_u.hostname or "",
+        PORT=str(_u.port or 5432),
+    )
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 AUTH_USER_MODEL = "accounts.User"
 
@@ -219,6 +225,10 @@ SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SECURE = not DEBUG and env_bool("SECURE_COOKIES", True)
 CSRF_COOKIE_SECURE = SESSION_COOKIE_SECURE
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+# En production derrière HTTPS : SECURE_SSL_REDIRECT=true et SECURE_HSTS_SECONDS=31536000 (voir docs/DEPLOIEMENT-EN-LIGNE.md).
+SECURE_SSL_REDIRECT = env_bool("SECURE_SSL_REDIRECT", False)
+SECURE_HSTS_SECONDS = int(env("SECURE_HSTS_SECONDS", "0") or 0)
+SECURE_HSTS_INCLUDE_SUBDOMAINS = SECURE_HSTS_SECONDS > 0
 X_FRAME_OPTIONS = "DENY"
 SECURE_CONTENT_TYPE_NOSNIFF = True
 

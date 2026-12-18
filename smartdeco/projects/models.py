@@ -20,7 +20,9 @@ class Project(models.Model):
         ARCHIVED = "ARCHIVED", "Archivé"
 
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="projects")
-    architect = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="assigned_projects")
+    architect = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="assigned_projects"
+    )
     name = models.CharField("nom", max_length=120)
     room_type = models.CharField("type de pièce", max_length=40, blank=True)
     budget = models.PositiveIntegerField("budget (DT)")
@@ -88,6 +90,9 @@ class Image(models.Model):
         ordering = ["version", "created_at"]
         indexes = [models.Index(fields=["project", "type"])]
 
+    def __str__(self):
+        return f"{self.get_type_display()} v{self.version} ({self.project_id})"
+
     @property
     def url(self):
         from django.urls import reverse
@@ -127,3 +132,6 @@ class GenerationJob(models.Model):
         db_table = "generation_jobs"
         ordering = ["-created_at"]
         indexes = [models.Index(fields=["project", "created_at"]), models.Index(fields=["status", "created_at"])]
+
+    def __str__(self):
+        return f"{self.type} #{self.pk} ({self.status})"

@@ -58,7 +58,16 @@ class FakeLLM:
         self.calls.append({"messages": messages, "tools": [t["function"]["name"] for t in tools or []]})
         step = self.script.pop(0) if self.script else "D'accord."
         if isinstance(step, dict):
-            return {"content": None, "tool_calls": [{"id": f"c{len(self.calls)}", "type": "function", "function": {"name": step["tool"], "arguments": json.dumps(step["args"])}}]}
+            return {
+                "content": None,
+                "tool_calls": [
+                    {
+                        "id": f"c{len(self.calls)}",
+                        "type": "function",
+                        "function": {"name": step["tool"], "arguments": json.dumps(step["args"])},
+                    }
+                ],
+            }
         if callable(step):
             return {"content": step(messages), "tool_calls": []}
         return {"content": step, "tool_calls": []}

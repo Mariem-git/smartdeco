@@ -6,6 +6,7 @@ Segmentation de la pièce : murs, sol, plafond, fenêtres, meubles.
   sont étiquetés par vote majoritaire SegFormer, ce qui affine les contours ;
 - en mode léger (sans PyTorch), une segmentation géométrique simple sert de repli.
 """
+
 from __future__ import annotations
 
 import threading
@@ -25,9 +26,36 @@ GROUPS = {
     "window": ["windowpane", "window", "curtain", "blind"],
     "door": ["door", "double door"],
     "furniture": [
-        "bed", "cabinet", "sofa", "table", "chair", "armchair", "desk", "wardrobe", "chest of drawers", "shelf",
-        "bookcase", "coffee table", "television", "lamp", "cushion", "rug", "carpet", "plant", "counter", "sink",
-        "stove", "refrigerator", "bathtub", "toilet", "mirror", "painting", "ottoman", "bench", "stool", "kitchen island",
+        "bed",
+        "cabinet",
+        "sofa",
+        "table",
+        "chair",
+        "armchair",
+        "desk",
+        "wardrobe",
+        "chest of drawers",
+        "shelf",
+        "bookcase",
+        "coffee table",
+        "television",
+        "lamp",
+        "cushion",
+        "rug",
+        "carpet",
+        "plant",
+        "counter",
+        "sink",
+        "stove",
+        "refrigerator",
+        "bathtub",
+        "toilet",
+        "mirror",
+        "painting",
+        "ottoman",
+        "bench",
+        "stool",
+        "kitchen island",
     ],
 }
 
@@ -43,9 +71,9 @@ def _segformer():
     model = SegformerForSemanticSegmentation.from_pretrained(name).to(device()).eval()
     id2group = {}
     for idx, label in model.config.id2label.items():
-        l = label.lower().strip()
+        name = label.lower().strip()
         for group, names in GROUPS.items():
-            if any(l == n or l.startswith(n + " ") or l.split(",")[0].strip() == n for n in names):
+            if any(name == n or name.startswith(n + " ") or name.split(",")[0].strip() == n for n in names):
                 id2group[int(idx)] = group
                 break
     return proc, model, id2group

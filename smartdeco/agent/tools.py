@@ -3,9 +3,12 @@ Outils de l'agent (section 5.3), exposés au modèle par appels de fonctions.
 Ils s'exécutent avec les droits du client connecté, via les mêmes services que l'API :
 l'agent n'a aucun accès direct à la base.
 """
+
 from __future__ import annotations
 
 import json
+
+from django.utils.translation import gettext as _
 
 from smartdeco.ai import services as ai
 from smartdeco.catalog.models import Product
@@ -16,7 +19,6 @@ from smartdeco.projects.models import Image, Project
 from smartdeco.proposals.services import request_architect
 
 from .models import Conversation
-from django.utils.translation import gettext as _
 
 ARR = {"type": "array", "items": {"type": "string"}}
 FIELDS = {
@@ -24,28 +26,73 @@ FIELDS = {
     "budget": {"type": "integer", "description": "Budget en DT"},
     "style": {"type": "string", "description": "ambiance ou style (chaleureux, scandinave, bohème…)"},
     "surface": {"type": "number", "description": "surface approximative en m²"},
-    "keep_furniture": ARR, "liked_colors": ARR, "avoid_colors": ARR, "wishes": {"type": "string"},
+    "keep_furniture": ARR,
+    "liked_colors": ARR,
+    "avoid_colors": ARR,
+    "wishes": {"type": "string"},
 }
 
 
 def _fn(name, description, properties, required):
-    return {"type": "function", "function": {"name": name, "description": description, "parameters": {"type": "object", "properties": properties, "required": required}}}
+    return {
+        "type": "function",
+        "function": {
+            "name": name,
+            "description": description,
+            "parameters": {"type": "object", "properties": properties, "required": required},
+        },
+    }
 
 
 TOOL_DEFS = [
-    _fn("create_project", "Crée le projet du client à partir des champs extraits. Uniquement après confirmation explicite du client.",
-        {"client_confirmed": {"type": "boolean", "description": "true seulement si le client a confirmé le résumé"}, "name": {"type": "string"}, **FIELDS},
-        ["client_confirmed", "name", "budget", "style"]),
-    _fn("update_project", "Complète ou corrige le projet. Uniquement après confirmation du client.",
-        {"client_confirmed": {"type": "boolean"}, "project_id": {"type": "string"}, **FIELDS}, ["client_confirmed", "project_id"]),
-    _fn("analyze_photo", "Analyse la photo : type de pièce, couleurs dominantes, style actuel, surface estimée.",
-        {"image_id": {"type": "string", "description": 'id de l\'image, ou "pending" pour la photo jointe avant création du projet'}}, ["image_id"]),
-    _fn("search_catalog", "Recherche RAG de produits réels du catalogue. Seule source autorisée de produits, prix et liens.",
-        {"text": {"type": "string", "description": "besoin en langage naturel (ex. « table basse bois clair »)"}, "budget": {"type": "integer", "description": "budget maximum total en DT"},
-         "style": {"type": "string"}, "color": {"type": "string"}, "max_width_cm": {"type": "integer"}, "max_depth_cm": {"type": "integer"},
-         "limit": {"type": "integer", "description": "nombre maximum de produits (défaut 5)"}}, ["text", "budget"]),
-    _fn("generate_draft", "Lance le brouillon IA du projet (palette, murs recolorés, produits, note). Renvoie un job_id.", {"project_id": {"type": "string"}}, ["project_id"]),
-    _fn("request_architect", "Passe le projet en mode « avec architecte » (attribution automatique). Uniquement si le client le souhaite.", {"project_id": {"type": "string"}}, ["project_id"]),
+    _fn(
+        "create_project",
+        "Crée le projet du client à partir des champs extraits. Uniquement après confirmation explicite du client.",
+        {
+            "client_confirmed": {"type": "boolean", "description": "true seulement si le client a confirmé le résumé"},
+            "name": {"type": "string"},
+            **FIELDS,
+        },
+        ["client_confirmed", "name", "budget", "style"],
+    ),
+    _fn(
+        "update_project",
+        "Complète ou corrige le projet. Uniquement après confirmation du client.",
+        {"client_confirmed": {"type": "boolean"}, "project_id": {"type": "string"}, **FIELDS},
+        ["client_confirmed", "project_id"],
+    ),
+    _fn(
+        "analyze_photo",
+        "Analyse la photo : type de pièce, couleurs dominantes, style actuel, surface estimée.",
+        {"image_id": {"type": "string", "description": 'id de l\'image, ou "pending" pour la photo jointe avant création du projet'}},
+        ["image_id"],
+    ),
+    _fn(
+        "search_catalog",
+        "Recherche RAG de produits réels du catalogue. Seule source autorisée de produits, prix et liens.",
+        {
+            "text": {"type": "string", "description": "besoin en langage naturel (ex. « table basse bois clair »)"},
+            "budget": {"type": "integer", "description": "budget maximum total en DT"},
+            "style": {"type": "string"},
+            "color": {"type": "string"},
+            "max_width_cm": {"type": "integer"},
+            "max_depth_cm": {"type": "integer"},
+            "limit": {"type": "integer", "description": "nombre maximum de produits (défaut 5)"},
+        },
+        ["text", "budget"],
+    ),
+    _fn(
+        "generate_draft",
+        "Lance le brouillon IA du projet (palette, murs recolorés, produits, note). Renvoie un job_id.",
+        {"project_id": {"type": "string"}},
+        ["project_id"],
+    ),
+    _fn(
+        "request_architect",
+        "Passe le projet en mode « avec architecte » (attribution automatique). Uniquement si le client le souhaite.",
+        {"project_id": {"type": "string"}},
+        ["project_id"],
+    ),
 ]
 VISITOR_TOOLS = [t for t in TOOL_DEFS if t["function"]["name"] == "search_catalog"]
 
@@ -109,7 +156,14 @@ def run_tool(name: str, raw_args: str, ctx: dict) -> dict:
         project = projects.create_project(user, _project_fields(args, partial=False))
         pending = state.get("pending_image")
         if pending:
-            Image.objects.create(project=project, file=pending["key"], type=Image.Type.ORIGINAL, width=pending.get("width"), height=pending.get("height"), meta={"hash": pending.get("hash")})
+            Image.objects.create(
+                project=project,
+                file=pending["key"],
+                type=Image.Type.ORIGINAL,
+                width=pending.get("width"),
+                height=pending.get("height"),
+                meta={"hash": pending.get("hash")},
+            )
             state["pending_image"] = None
         Conversation.objects.filter(pk=ctx["conversation"].pk).update(project=project, status=Conversation.Status.PROJECT_CREATED)
         return {"result": {"project_id": project.id, "name": project.name}, "project_id": project.id}
@@ -135,11 +189,14 @@ def run_tool(name: str, raw_args: str, ctx: dict) -> dict:
         analysis = ai.analyze(key)
         if ctx["project_id"]:
             Project.objects.filter(pk=ctx["project_id"]).update(analysis=analysis)
-        return {"result": {
-            "room_type": analysis["room_type"], "current_style": analysis["current_style"],
-            "dominant_colors": [c.get("name") or c["hex"] for c in analysis["dominant_colors"]],
-            "estimated_surface_m2": analysis["estimated_surface_m2"],
-        }}
+        return {
+            "result": {
+                "room_type": analysis["room_type"],
+                "current_style": analysis["current_style"],
+                "dominant_colors": [c.get("name") or c["hex"] for c in analysis["dominant_colors"]],
+                "estimated_surface_m2": analysis["estimated_surface_m2"],
+            }
+        }
 
     if name == "search_catalog":
         text = str(args.get("text") or "").strip()
@@ -149,8 +206,12 @@ def run_tool(name: str, raw_args: str, ctx: dict) -> dict:
         limit = _int(args.get("limit", 5), "limit", 1, 10)
         try:
             products = recommend(
-                text=" ".join(x for x in (text, args.get("style"), args.get("color")) if x), budget=budget, style_name=args.get("style"),
-                max_width_cm=args.get("max_width_cm"), max_depth_cm=args.get("max_depth_cm"), limit=limit,
+                text=" ".join(x for x in (text, args.get("style"), args.get("color")) if x),
+                budget=budget,
+                style_name=args.get("style"),
+                max_width_cm=args.get("max_width_cm"),
+                max_depth_cm=args.get("max_depth_cm"),
+                limit=limit,
             )
         except Exception:  # noqa: BLE001 — repli sans service d'embedding : filtres classiques
             qs = Product.objects.select_related("category").filter(active=True, stock__gt=0, price__lte=budget)
@@ -165,8 +226,23 @@ def run_tool(name: str, raw_args: str, ctx: dict) -> dict:
         state["cited_product_ids"] = sorted({*state.get("cited_product_ids", []), *(str(p["id"]) for p in kept)})
         if not kept:
             return {"result": {"products": [], "message": "Aucun produit trouvé : propose d'élargir les critères."}}
-        return {"result": {"products": [{"id": p["id"], "name": p["name"], "price": p["price"], "category": p["category"], "color": p["color"], "material": p["material"],
-                                         "dimensions_cm": [p["width_cm"], p["depth_cm"], p["height_cm"]]} for p in kept], "total": total}}
+        return {
+            "result": {
+                "products": [
+                    {
+                        "id": p["id"],
+                        "name": p["name"],
+                        "price": p["price"],
+                        "category": p["category"],
+                        "color": p["color"],
+                        "material": p["material"],
+                        "dimensions_cm": [p["width_cm"], p["depth_cm"], p["height_cm"]],
+                    }
+                    for p in kept
+                ],
+                "total": total,
+            }
+        }
 
     if name == "generate_draft":
         job = projects.start_draft(user, _int(args.get("project_id"), "project_id"))

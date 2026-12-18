@@ -1,4 +1,5 @@
 """Construction de la palette selon le style choisi et les couleurs existantes de la pièce."""
+
 from __future__ import annotations
 
 from .colors import color_name, delta_e, hex_to_lab
@@ -22,9 +23,19 @@ STYLE_PALETTES: dict[str, list[str]] = {
 ROLES = ["wall", "floor", "accent", "accent", "textile"]
 
 ALIASES = {
-    "cosy": "chaleureux", "cocooning": "chaleureux", "tons naturels": "naturel", "nordique": "scandinave",
-    "boho": "bohème", "boheme": "bohème", "industrial": "industriel", "modern": "moderne", "classic": "classique",
-    "mediterraneen": "méditerranéen", "méditerranée": "méditerranéen", "oriental": "tunisien", "zen": "japandi",
+    "cosy": "chaleureux",
+    "cocooning": "chaleureux",
+    "tons naturels": "naturel",
+    "nordique": "scandinave",
+    "boho": "bohème",
+    "boheme": "bohème",
+    "industrial": "industriel",
+    "modern": "moderne",
+    "classic": "classique",
+    "mediterraneen": "méditerranéen",
+    "méditerranée": "méditerranéen",
+    "oriental": "tunisien",
+    "zen": "japandi",
 }
 
 AVOID_THRESHOLD = 25.0  # ΔE en-dessous duquel une couleur est considérée comme « à éviter »
@@ -78,7 +89,7 @@ def build_palette(style: str, existing: list[dict], liked: list[str], avoid: lis
 
     neutrals = ["#F5F3EF", "#EFE9DF", "#D9C7A7", "#C9C9C7", "#B8AFA3", "#8B7D6B"]
     palette = []
-    for role, hx in zip(ROLES, base):
+    for role, hx in zip(ROLES, base, strict=False):
         if any(delta_e(hex_to_lab(hx), a) < AVOID_THRESHOLD for a in avoid_lab):
             candidates = [n for n in neutrals if all(delta_e(hex_to_lab(n), a) >= AVOID_THRESHOLD for a in avoid_lab)]
             hx = candidates[0] if candidates else "#F5F3EF"

@@ -9,10 +9,11 @@ Nécessite les vrais modèles : AI_LITE_MODE=false et PyTorch installé (require
     python manage.py export_eval_dataset
     python manage.py eval_retrieval [--dataset fichier.csv --queries fichier.csv] [--models clip,dino,clip-text]
 """
+
 import csv
 import io
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
@@ -58,19 +59,37 @@ class Command(BaseCommand):
         if "clip" in models or "clip-text" in models:
             items = clip.embed_images(images)
             if "clip" in models:
-                results.append(evaluate("CLIP ViT-B/32 (image → image)", dict(zip(q_imgs, clip.embed_images(list(q_imgs.values())))), items, ids, labels))
+                results.append(
+                    evaluate(
+                        "CLIP ViT-B/32 (image → image)",
+                        dict(zip(q_imgs, clip.embed_images(list(q_imgs.values())), strict=True)),
+                        items,
+                        ids,
+                        labels,
+                    )
+                )
             if "clip-text" in models:
                 styles = sorted({s for ls in labels.values() for s in ls})
-                tv = dict(zip(styles, clip.embed_texts([f"a {s} style interior furniture" for s in styles])))
+                tv = dict(zip(styles, clip.embed_texts([f"a {s} style interior furniture" for s in styles]), strict=True))
                 results.append(evaluate("CLIP ViT-B/32 (texte → image)", tv, items, ids, labels))
         if "dino" in models:
             from smartdeco.ai.models import dino
 
             items = dino.embed_images(images)
-            results.append(evaluate("DINOv2 small (image → image)", dict(zip(q_imgs, dino.embed_images(list(q_imgs.values())))), items, ids, labels))
+            results.append(
+                evaluate(
+                    "DINOv2 small (image → image)",
+                    dict(zip(q_imgs, dino.embed_images(list(q_imgs.values())), strict=True)),
+                    items,
+                    ids,
+                    labels,
+                )
+            )
 
-        report = {"date": datetime.now(timezone.utc).isoformat(), "dataset": {"products": len(ids), "queries": len(q_imgs)}, "models": results}
+        report = {"date": datetime.now(UTC).isoformat(), "dataset": {"products": len(ids), "queries": len(q_imgs)}, "models": results}
         write_bytes("eval/retrieval.json", json.dumps(report, ensure_ascii=False, indent=2).encode())
         self.stdout.write("\n| Modèle | P@5 | P@10 | mAP | Requêtes |\n|---|---|---|---|---|")
         for r in results:
-            self.stdout.write(f"| {r['model']} | {r['precision_at_5']:.2f} | {r['precision_at_10']:.2f} | {r['map']:.2f} | {r['queries']} |")
+            self.stdout.write(
+                f"| {r['model']} | {r['precision_at_5']:.2f} | {r['precision_at_10']:.2f} | {r['map']:.2f} | {r['queries']} |"
+            )

@@ -1,0 +1,11 @@
+[tool.ruff]
+line-length = 140
+target-version = "py312"
+extend-exclude = ["*/migrations/*", "staticfiles"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B", "UP", "DJ", "I"]
+ignore = ["E501"]  # les longues chaînes de texte (messages, consignes) restent sur une ligne
+
+[tool.ruff.lint.isort]
+known-first-party = ["smartdeco", "config"]

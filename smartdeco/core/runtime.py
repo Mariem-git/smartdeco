@@ -1,4 +1,5 @@
 """Paramètres IA modifiables par l'admin (section 4.6) et quotas journaliers, stockés dans Redis (cache Django)."""
+
 from __future__ import annotations
 
 import datetime as dt
@@ -52,6 +53,10 @@ def consume_quota(scope: str, subject: str, limit: int) -> dict:
     count = cache.incr(key)
     if count > limit:
         cache.decr(key)
-        msg = f"Vous avez atteint votre quota de {limit} brouillons aujourd'hui." if scope == "draft" else f"Vous avez atteint la limite de {limit} messages aujourd'hui."
+        msg = (
+            f"Vous avez atteint votre quota de {limit} brouillons aujourd'hui."
+            if scope == "draft"
+            else f"Vous avez atteint la limite de {limit} messages aujourd'hui."
+        )
         raise QuotaExceeded(msg)
     return {"used": count, "limit": limit}
