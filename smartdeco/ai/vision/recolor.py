@@ -1,4 +1,5 @@
 """Recoloration par masque + transfert de teinte dans l'espace Lab (section 6)."""
+
 from __future__ import annotations
 
 import cv2

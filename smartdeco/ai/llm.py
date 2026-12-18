@@ -1,15 +1,18 @@
 """Client pour un modèle de langage compatible OpenAI (Groq, OpenAI, Mistral, Ollama…), avec appels de fonctions."""
+
 from __future__ import annotations
 
 import httpx
+from django.utils.translation import gettext as _
 
 from smartdeco.core.errors import ServiceUnavailable
 
 from .settings import ai_setting
-from django.utils.translation import gettext as _
 
 
-def chat(messages: list[dict], tools: list[dict] | None = None, model: str | None = None, temperature: float = 0.3, max_tokens: int = 800) -> dict:
+def chat(
+    messages: list[dict], tools: list[dict] | None = None, model: str | None = None, temperature: float = 0.3, max_tokens: int = 800
+) -> dict:
     base = ai_setting("LLM_BASE_URL").rstrip("/")
     key = ai_setting("LLM_API_KEY")
     if not key and "localhost" not in base and "127.0.0.1" not in base:

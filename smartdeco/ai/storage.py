@@ -1,4 +1,5 @@
 """Lecture / écriture des images dans le stockage Django (disque local ou S3)."""
+
 from __future__ import annotations
 
 import io
@@ -6,8 +7,8 @@ import io
 import numpy as np
 from django.core.files.base import ContentFile
 from django.core.files.storage import default_storage
-from PIL import Image, ImageOps
 from django.utils.translation import gettext as _
+from PIL import Image, ImageOps
 
 MAX_SIDE = 1536
 ALLOWED_FORMATS = {"JPEG", "PNG", "WEBP", "MPO", "HEIF"}

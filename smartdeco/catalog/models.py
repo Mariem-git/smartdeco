@@ -89,3 +89,6 @@ class ProductStyle(models.Model):
     class Meta:
         db_table = "product_styles"
         unique_together = [("product", "style")]
+
+    def __str__(self):
+        return f"{self.product_id} / {self.style_id}"

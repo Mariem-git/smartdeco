@@ -3,10 +3,23 @@ from django import template
 register = template.Library()
 
 CLASSES = {
-    "ACCEPTED": "ok", "DONE": "ok", "ACTIVE": "ok", "DRAFT_READY": "ok",
-    "SENT": "warn", "PROPOSAL_SENT": "warn", "IN_REVIEW": "warn", "CHANGES_REQUESTED": "warn", "DRAFTING": "warn", "RUNNING": "warn", "QUEUED": "warn", "PENDING": "warn",
-    "REJECTED": "err", "FAILED": "err", "SUSPENDED": "err",
-    "ARCHIVED": "grey", "AI_DRAFT": "",
+    "ACCEPTED": "ok",
+    "DONE": "ok",
+    "ACTIVE": "ok",
+    "DRAFT_READY": "ok",
+    "SENT": "warn",
+    "PROPOSAL_SENT": "warn",
+    "IN_REVIEW": "warn",
+    "CHANGES_REQUESTED": "warn",
+    "DRAFTING": "warn",
+    "RUNNING": "warn",
+    "QUEUED": "warn",
+    "PENDING": "warn",
+    "REJECTED": "err",
+    "FAILED": "err",
+    "SUSPENDED": "err",
+    "ARCHIVED": "grey",
+    "AI_DRAFT": "",
 }
 
 

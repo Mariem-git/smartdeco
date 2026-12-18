@@ -1,8 +1,11 @@
 """Contrôle des citations (RAG strict) et garde-fous de dialogue."""
+
 from smartdeco.agent.prompt import MAX_QUESTIONS, extract_citation_ids, is_clarifying_question, render_citations, system_prompt
 
-PRODUCTS = {"1": {"id": 1, "name": "Fauteuil rotin Djerba", "price": 420, "buy_url": "https://example.com/p1"},
-            "2": {"id": 2, "name": "Tapis jute", "price": 210, "buy_url": ""}}
+PRODUCTS = {
+    "1": {"id": 1, "name": "Fauteuil rotin Djerba", "price": 420, "buy_url": "https://example.com/p1"},
+    "2": {"id": 2, "name": "Tapis jute", "price": 210, "buy_url": ""},
+}
 
 
 def test_citations_replaced_by_database_values():

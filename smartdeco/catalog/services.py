@@ -1,4 +1,5 @@
 """Catalogue : recherche (filtres + sémantique pgvector), recommandation sous contraintes, embeddings, import CSV."""
+
 from __future__ import annotations
 
 import csv
@@ -8,6 +9,7 @@ import re
 
 from django.db import transaction
 from django.db.models import Q
+from django.utils.translation import gettext as _
 from pgvector.django import CosineDistance
 
 from smartdeco.ai import services as ai
@@ -15,7 +17,6 @@ from smartdeco.core.domain import HEX_RE, color_distance, color_name_to_hex, sel
 from smartdeco.core.errors import BadRequest
 
 from .models import Category, Product, ProductStyle, Style
-from django.utils.translation import gettext as _
 
 log = logging.getLogger(__name__)
 
@@ -30,9 +31,18 @@ def product_text(p: Product) -> str:
 
 def summary(p: Product, score: float | None = None) -> dict:
     d = {
-        "id": p.id, "name": p.name, "price": p.price, "buy_url": p.buy_url, "image": p.image,
-        "category": p.category.name, "color": p.color, "color_hex": p.color_hex, "material": p.material,
-        "width_cm": p.width_cm, "depth_cm": p.depth_cm, "height_cm": p.height_cm,
+        "id": p.id,
+        "name": p.name,
+        "price": p.price,
+        "buy_url": p.buy_url,
+        "image": p.image,
+        "category": p.category.name,
+        "color": p.color,
+        "color_hex": p.color_hex,
+        "material": p.material,
+        "width_cm": p.width_cm,
+        "depth_cm": p.depth_cm,
+        "height_cm": p.height_cm,
     }
     if score is not None:
         d["score"] = round(float(score), 4)
@@ -81,16 +91,30 @@ def search(params: dict, include_inactive: bool = False):
         return list(qs)
     cond = Q()
     for w in words:
-        cond |= Q(name__icontains=w) | Q(description__icontains=w) | Q(material__icontains=w) | Q(color__icontains=w) | Q(category__name__icontains=w)
+        cond |= (
+            Q(name__icontains=w)
+            | Q(description__icontains=w)
+            | Q(material__icontains=w)
+            | Q(color__icontains=w)
+            | Q(category__name__icontains=w)
+        )
     found = list(qs.filter(cond)[:300])
     fields = lambda p: f"{p.name} {p.description} {p.material} {p.color} {p.category.name}".lower()  # noqa: E731
     found.sort(key=lambda p: -sum(w in fields(p) for w in words))
     return found
 
 
-def recommend(text: str, budget: int, style_name: str | None = None, color_hexes: list[str] | None = None,
-              avoid_colors: list[str] | None = None, max_width_cm: int | None = None, max_depth_cm: int | None = None,
-              exclude_ids: list[int] | None = None, limit: int = 8) -> list[dict]:
+def recommend(
+    text: str,
+    budget: int,
+    style_name: str | None = None,
+    color_hexes: list[str] | None = None,
+    avoid_colors: list[str] | None = None,
+    max_width_cm: int | None = None,
+    max_depth_cm: int | None = None,
+    exclude_ids: list[int] | None = None,
+    limit: int = 8,
+) -> list[dict]:
     """
     Recommandation (section 6) : recherche vectorielle CLIP puis filtres stricts de budget,
     de dimensions et de stock. Seuls des produits réels de la base sont renvoyés.
@@ -183,12 +207,20 @@ def import_csv(content: str) -> dict:
                 styles.append(Style.objects.get_or_create(name=s, defaults={"keywords": [s.lower()]})[0].id)
             hex_ = row.get("color_hex") or ""
             data = {
-                "name": name, "description": row.get("description") or "", "price": price,
-                "width_cm": as_int(row.get("width_cm")), "depth_cm": as_int(row.get("depth_cm")), "height_cm": as_int(row.get("height_cm")),
-                "material": row.get("material") or "", "color": row.get("color") or "",
+                "name": name,
+                "description": row.get("description") or "",
+                "price": price,
+                "width_cm": as_int(row.get("width_cm")),
+                "depth_cm": as_int(row.get("depth_cm")),
+                "height_cm": as_int(row.get("height_cm")),
+                "material": row.get("material") or "",
+                "color": row.get("color") or "",
                 "color_hex": hex_.upper() if HEX_RE.match(hex_) else (color_name_to_hex(row.get("color") or "") or ""),
-                "stock": as_int(row.get("stock")) or 0, "supplier": row.get("supplier") or "", "buy_url": row.get("buy_url") or "",
-                "images": [x.strip() for x in (row.get("images") or "").split(";") if x.strip()], "category": category,
+                "stock": as_int(row.get("stock")) or 0,
+                "supplier": row.get("supplier") or "",
+                "buy_url": row.get("buy_url") or "",
+                "images": [x.strip() for x in (row.get("images") or "").split(";") if x.strip()],
+                "category": category,
             }
             existing = Product.objects.filter(name=name, supplier=data["supplier"]).first()
             save_product(data, styles, existing)

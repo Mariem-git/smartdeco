@@ -9,8 +9,9 @@ Résultat : eval/agent.json (Admin › Indicateurs) et tableau Markdown.
 
     python manage.py eval_agent [rag|sans_rag]      (clé de modèle de langage requise)
 """
+
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from django.conf import settings
@@ -49,7 +50,9 @@ class Command(BaseCommand):
 
     def run_mode(self, mode, scenarios):
         settings.AI["AGENT_RAG"] = mode == "rag"
-        user, _ = User.objects.update_or_create(email=EVAL_EMAIL, defaults={"name": "Évaluation agent", "role": "CLIENT", "status": "ACTIVE"})
+        user, _ = User.objects.update_or_create(
+            email=EVAL_EMAIL, defaults={"name": "Évaluation agent", "role": "CLIENT", "status": "ACTIVE"}
+        )
         cleanup(user)
         catalog = list(Product.objects.filter(active=True).values("id", "name", "price"))
         results = []
@@ -72,9 +75,19 @@ class Command(BaseCommand):
             else:
                 s = score_mentions([m for r in replies for m in extract_mentions(r)], catalog, sc["budget"])
                 mentioned, existing, total = s["mentioned"], s["existing"], s["total"]
-            results.append({"id": sc["id"], "project_created": bool(conv.project_id), "questions": state.get("questions_asked", 0),
-                            "mentioned": mentioned, "existing": existing, "within_budget": None if mentioned == 0 else total <= sc["budget"]})
-            self.stdout.write(f"[{mode}] {sc['id']} : projet={'oui' if conv.project_id else 'non'} cités={mentioned} existants={existing} total={total}/{sc['budget']} DT")
+            results.append(
+                {
+                    "id": sc["id"],
+                    "project_created": bool(conv.project_id),
+                    "questions": state.get("questions_asked", 0),
+                    "mentioned": mentioned,
+                    "existing": existing,
+                    "within_budget": None if mentioned == 0 else total <= sc["budget"],
+                }
+            )
+            self.stdout.write(
+                f"[{mode}] {sc['id']} : projet={'oui' if conv.project_id else 'non'} cités={mentioned} existants={existing} total={total}/{sc['budget']} DT"
+            )
         cleanup(user)
         with_products = [r for r in results if r["mentioned"] > 0]
         return {
@@ -93,9 +106,13 @@ class Command(BaseCommand):
             runs = [self.run_mode(m, scenarios) for m in ("rag", "sans_rag") if not opts["mode"] or opts["mode"] == m]
         finally:
             settings.AI["AGENT_RAG"] = initial
-        report = {"date": datetime.now(timezone.utc).isoformat(), "model": get_ai_settings()["llm_model"], "scenarios": len(scenarios), "runs": runs}
+        report = {"date": datetime.now(UTC).isoformat(), "model": get_ai_settings()["llm_model"], "scenarios": len(scenarios), "runs": runs}
         write_bytes("eval/agent.json", json.dumps(report, ensure_ascii=False, indent=2).encode())
-        self.stdout.write("\n| Mode | Produits cités existants | Budget respecté | Projets créés | Questions (moy.) |\n|---|---|---|---|---|")
+        self.stdout.write(
+            "\n| Mode | Produits cités existants | Budget respecté | Projets créés | Questions (moy.) |\n|---|---|---|---|---|"
+        )
         for r in runs:
-            self.stdout.write(f"| {'Avec RAG' if r['mode'] == 'rag' else 'Sans RAG'} | {r['existing_products_rate'] or '—'} % | {r['budget_respected_rate'] or '—'} % | "
-                              f"{r['project_created_rate'] or '—'} % | {r['avg_questions'] or '—'} |")
+            self.stdout.write(
+                f"| {'Avec RAG' if r['mode'] == 'rag' else 'Sans RAG'} | {r['existing_products_rate'] or '—'} % | {r['budget_respected_rate'] or '—'} % | "
+                f"{r['project_created_rate'] or '—'} % | {r['avg_questions'] or '—'} |"
+            )

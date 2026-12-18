@@ -1,4 +1,5 @@
 """Parcours complets via l'API REST et les pages, avec base PostgreSQL de test et modèle de langage simulé."""
+
 import io
 
 import pytest
@@ -58,8 +59,11 @@ def test_full_flow_client_architect(api, fake_llm, django_capture_on_commit_call
     # L'architecte retire le produit le plus cher et double le moins cher : la quantité doit être prise en compte partout.
     priciest = max(rev["items"], key=lambda i: i["product"]["price"])
     cheapest = min(rev["items"], key=lambda i: i["product"]["price"])
-    items = [{"product_id": i["product"]["id"], "quantity": 2 if i is cheapest else 1, "comment": "x2" if i is cheapest else ""}
-             for i in rev["items"] if i is not priciest]
+    items = [
+        {"product_id": i["product"]["id"], "quantity": 2 if i is cheapest else 1, "comment": "x2" if i is cheapest else ""}
+        for i in rev["items"]
+        if i is not priciest
+    ]
     r = architect.patch(f"/api/proposals/{rev['id']}", {"items": items, "note": "Ajusté"}, format="json")
     assert r.status_code == 200, r.content
     edited = r.json()
@@ -93,8 +97,13 @@ def test_changes_requested_creates_new_version(api, fake_llm, django_capture_on_
     client.post(f"/api/projects/{pid}/request-architect", {}, format="json")
     rev = architect.get(f"/api/projects/{pid}").json()["proposals"][0]
     architect.post(f"/api/proposals/{rev['id']}/send")
-    assert client.post(f"/api/proposals/{rev['id']}/respond", {"decision": "changes"}, format="json").status_code == 400  # commentaire exigé
-    assert client.post(f"/api/proposals/{rev['id']}/respond", {"decision": "changes", "comment": "Plus de vert"}, format="json").status_code == 200
+    assert (
+        client.post(f"/api/proposals/{rev['id']}/respond", {"decision": "changes"}, format="json").status_code == 400
+    )  # commentaire exigé
+    assert (
+        client.post(f"/api/proposals/{rev['id']}/respond", {"decision": "changes", "comment": "Plus de vert"}, format="json").status_code
+        == 200
+    )
     props = architect.get(f"/api/projects/{pid}").json()["proposals"]
     assert [p["status"] for p in props[:2]] == ["IN_REVIEW", "CHANGES_REQUESTED"]
     assert props[1]["comments"][0]["content"] == "Plus de vert"
@@ -208,13 +217,25 @@ def test_agent_creates_project_after_confirmation_and_cites_real_products(api, f
         found = json.loads([m for m in messages if m["role"] == "tool"][-1]["content"])["products"]
         return f"Voici : [[p:{found[0]['id']}]] et un produit inventé [[p:999999]]."
 
-    fake = fake_llm([
-        "Quelle est la surface de la pièce ?",
-        "Je résume : salon chaleureux, 1800 DT. Je crée le projet ?",
-        {"tool": "create_project", "args": {"client_confirmed": True, "name": "Salon cosy", "budget": 1800, "style": "chaleureux", "room_type": "salon", "surface": 20}},
-        {"tool": "search_catalog", "args": {"text": "salon chaleureux", "budget": 1800, "limit": 3}},
-        cite,
-    ])
+    fake = fake_llm(
+        [
+            "Quelle est la surface de la pièce ?",
+            "Je résume : salon chaleureux, 1800 DT. Je crée le projet ?",
+            {
+                "tool": "create_project",
+                "args": {
+                    "client_confirmed": True,
+                    "name": "Salon cosy",
+                    "budget": 1800,
+                    "style": "chaleureux",
+                    "room_type": "salon",
+                    "surface": 20,
+                },
+            },
+            {"tool": "search_catalog", "args": {"text": "salon chaleureux", "budget": 1800, "limit": 3}},
+            cite,
+        ]
+    )
     client = api("client")
     conv = client.post("/api/agent/conversations", {}, format="json").json()
     r1 = client.post(f"/api/agent/conversations/{conv['id']}/messages", {"content": "Salon chaleureux, 1800 DT"}, format="multipart").json()
@@ -240,7 +261,12 @@ def test_agent_creates_project_after_confirmation_and_cites_real_products(api, f
 
 
 def test_agent_refuses_creation_without_confirmation(api, fake_llm):
-    fake_llm([{"tool": "create_project", "args": {"client_confirmed": False, "name": "X", "budget": 900, "style": "naturel"}}, "Pouvez-vous confirmer ?"])
+    fake_llm(
+        [
+            {"tool": "create_project", "args": {"client_confirmed": False, "name": "X", "budget": 900, "style": "naturel"}},
+            "Pouvez-vous confirmer ?",
+        ]
+    )
     client = api("client")
     conv = client.post("/api/agent/conversations", {}, format="json").json()
     r = client.post(f"/api/agent/conversations/{conv['id']}/messages", {"content": "Chambre 900 DT"}, format="multipart").json()
@@ -268,7 +294,9 @@ def test_correct_message_regenerates(api, fake_llm):
     conv = client.post("/api/agent/conversations", {}, format="json").json()
     client.post(f"/api/agent/conversations/{conv['id']}/messages", {"content": "Salon 1000 DT"}, format="multipart")
     msg = client.get(f"/api/agent/conversations/{conv['id']}").json()["messages"][0]
-    r = client.post(f"/api/agent/conversations/{conv['id']}/messages/{msg['id']}/correct", {"content": "Salon 1500 DT"}, format="json").json()
+    r = client.post(
+        f"/api/agent/conversations/{conv['id']}/messages/{msg['id']}/correct", {"content": "Salon 1500 DT"}, format="json"
+    ).json()
     assert r["message"]["content"] == "Réponse corrigée"
     msgs = client.get(f"/api/agent/conversations/{conv['id']}").json()["messages"]
     assert [m["content"] for m in msgs] == ["Salon 1500 DT", "Réponse corrigée"]
@@ -281,14 +309,17 @@ def test_register_login_reset(db, seeded):
     from django.test import Client
 
     c = Client()
-    r = c.post("/inscription/", {"role": "CLIENT", "name": "Nour", "email": "nour@test.tn", "password": "Decoration!2026", "password2": "Decoration!2026"})
+    r = c.post(
+        "/inscription/",
+        {"role": "CLIENT", "name": "Nour", "email": "nour@test.tn", "password": "Decoration!2026", "password2": "Decoration!2026"},
+    )
     assert r.status_code == 302
     c.post("/deconnexion/")
     r = c.post("/api/auth/login", {"email": "nour@test.tn", "password": "Decoration!2026"}, content_type="application/json")
     assert r.status_code == 200 and r.json()["access"]
     c.post("/mot-de-passe-oublie/", {"email": "nour@test.tn"})
     link = next(line for line in mail.outbox[-1].body.splitlines() if "/reinitialiser/" in line)
-    path = link[link.index("/reinitialiser/"):]
+    path = link[link.index("/reinitialiser/") :]
     assert c.post(path, {"password": "Nouveau!Mot2026", "password2": "Nouveau!Mot2026"}).status_code == 302
     assert c.post(path, {"password": "Encore!Mot2026", "password2": "Encore!Mot2026"}).status_code == 200  # lien à usage unique
     assert c.post("/connexion/", {"email": "nour@test.tn", "password": "Nouveau!Mot2026"}).status_code == 302
@@ -307,7 +338,11 @@ def test_architect_registration_requires_validation(db, seeded):
 
     from smartdeco.proposals.services import list_architects
 
-    r = APIClient().post("/api/auth/register", {"name": "Amel", "email": "amel@test.tn", "password": "Architecte!2026", "role": "ARCHITECT", "specialties": ["bureau"]}, format="json")
+    r = APIClient().post(
+        "/api/auth/register",
+        {"name": "Amel", "email": "amel@test.tn", "password": "Architecte!2026", "role": "ARCHITECT", "specialties": ["bureau"]},
+        format="json",
+    )
     assert r.status_code == 201
     assert not list_architects().filter(user__email="amel@test.tn").exists()
 
@@ -339,7 +374,14 @@ def test_pages_render_in_three_languages(users, lang):
     assert f'lang="{lang}"' in html and (('dir="rtl"' in html) == (lang == "ar"))
     a = Client(HTTP_ACCEPT_LANGUAGE=lang)
     a.force_login(users["admin"])
-    for url in ["/gestion/", "/gestion/indicateurs/", "/gestion/produits/", "/gestion/comptes/", "/gestion/architectes/", "/gestion/parametres/"]:
+    for url in [
+        "/gestion/",
+        "/gestion/indicateurs/",
+        "/gestion/produits/",
+        "/gestion/comptes/",
+        "/gestion/architectes/",
+        "/gestion/parametres/",
+    ]:
         assert a.get(url).status_code == 200, url
     ar = Client(HTTP_ACCEPT_LANGUAGE=lang)
     ar.force_login(users["architecte"])

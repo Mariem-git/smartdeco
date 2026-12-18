@@ -1,6 +1,6 @@
 import numpy as np
 
-from smartdeco.ai.vision.colors import delta_e, dominant_colors, hex_to_lab, rgb_to_hex, rgb_to_lab, lab_to_rgb
+from smartdeco.ai.vision.colors import delta_e, dominant_colors, hex_to_lab, lab_to_rgb, rgb_to_hex, rgb_to_lab
 from smartdeco.ai.vision.palette import build_palette, normalize_style
 from smartdeco.ai.vision.recolor import recolor
 

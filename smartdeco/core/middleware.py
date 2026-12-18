@@ -1,15 +1,17 @@
 class SecurityHeadersMiddleware:
     """En-têtes de sécurité (CSP contre le XSS, référent, permissions)."""
 
-    CSP = "; ".join([
-        "default-src 'self'",
-        "img-src 'self' data: blob: https:",
-        "script-src 'self'",
-        "style-src 'self' 'unsafe-inline'",
-        "connect-src 'self'",
-        "frame-ancestors 'none'",
-        "form-action 'self' https://accounts.google.com",
-    ])
+    CSP = "; ".join(
+        [
+            "default-src 'self'",
+            "img-src 'self' data: blob: https:",
+            "script-src 'self'",
+            "style-src 'self' 'unsafe-inline'",
+            "connect-src 'self'",
+            "frame-ancestors 'none'",
+            "form-action 'self' https://accounts.google.com",
+        ]
+    )
 
     def __init__(self, get_response):
         self.get_response = get_response

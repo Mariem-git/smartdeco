@@ -1,6 +1,19 @@
 """Règles métier pures : budget, contrôle automatique, statuts, couleurs, indicateurs, évaluation sans RAG."""
-from smartdeco.core.domain import (can_transition, check_proposal, citation_validity, color_distance, color_name_to_hex, extract_mentions,
-                                   match_mention, meets_target, percentile, ratio, score_mentions, select_within_budget)
+
+from smartdeco.core.domain import (
+    can_transition,
+    check_proposal,
+    citation_validity,
+    color_distance,
+    color_name_to_hex,
+    extract_mentions,
+    match_mention,
+    meets_target,
+    percentile,
+    ratio,
+    score_mentions,
+    select_within_budget,
+)
 
 
 def c(id_, price, cat, score):
@@ -8,13 +21,15 @@ def c(id_, price, cat, score):
 
 
 def test_select_never_exceeds_budget():
-    picked = select_within_budget([c("a", 1500, "sofa", .9), c("b", 600, "table", .8), c("c", 300, "lamp", .7), c("d", 200, "rug", .6)], 2000)
+    picked = select_within_budget(
+        [c("a", 1500, "sofa", 0.9), c("b", 600, "table", 0.8), c("c", 300, "lamp", 0.7), c("d", 200, "rug", 0.6)], 2000
+    )
     assert sum(p["price"] for p in picked) <= 2000
     assert [p["id"] for p in picked] == ["a", "c", "d"]
 
 
 def test_select_one_per_category_best_first():
-    assert [p["id"] for p in select_within_budget([c("a", 100, "lamp", .5), c("b", 100, "lamp", .9)], 1000)] == ["b"]
+    assert [p["id"] for p in select_within_budget([c("a", 100, "lamp", 0.5), c("b", 100, "lamp", 0.9)], 1000)] == ["b"]
 
 
 def test_select_max_items():
@@ -38,8 +53,14 @@ def test_check_furniture_too_big():
 
 
 def test_check_footprint_warning():
-    r = check_proposal(5000, 10, [{"name": "Lit", "price": 1000, "quantity": 1, "width_cm": 200, "depth_cm": 220},
-                                  {"name": "Armoire", "price": 800, "quantity": 1, "width_cm": 200, "depth_cm": 60}])
+    r = check_proposal(
+        5000,
+        10,
+        [
+            {"name": "Lit", "price": 1000, "quantity": 1, "width_cm": 200, "depth_cm": 220},
+            {"name": "Armoire", "price": 800, "quantity": 1, "width_cm": 200, "depth_cm": 60},
+        ],
+    )
     assert r["ok"] and any(a["code"] == "footprint" for a in r["alerts"])
 
 
@@ -58,7 +79,11 @@ def test_status_flow():
 
 
 def test_status_no_going_back():
-    assert not can_transition("ACCEPTED", "SENT") and not can_transition("REJECTED", "IN_REVIEW") and not can_transition("IN_REVIEW", "ACCEPTED")
+    assert (
+        not can_transition("ACCEPTED", "SENT")
+        and not can_transition("REJECTED", "IN_REVIEW")
+        and not can_transition("IN_REVIEW", "ACCEPTED")
+    )
 
 
 def test_colors():
@@ -68,12 +93,20 @@ def test_colors():
     assert color_distance("#123456", "#123456") == 0
 
 
-CATALOG = [{"id": 1, "name": "Fauteuil rotin Djerba", "price": 420}, {"id": 2, "name": "Tapis jute Naturel", "price": 210}, {"id": 3, "name": "Lampadaire arc Luna", "price": 310}]
+CATALOG = [
+    {"id": 1, "name": "Fauteuil rotin Djerba", "price": 420},
+    {"id": 2, "name": "Tapis jute Naturel", "price": 210},
+    {"id": 3, "name": "Lampadaire arc Luna", "price": 310},
+]
 
 
 def test_extract_mentions():
     text = "Je vous propose :\n- Fauteuil rotin Djerba — 420 DT\n- **Tapis en jute** : 199 DT\n- Lampe design (1 250 DT)"
-    assert extract_mentions(text) == [{"name": "Fauteuil rotin Djerba", "price": 420}, {"name": "Tapis en jute", "price": 199}, {"name": "Lampe design", "price": 1250}]
+    assert extract_mentions(text) == [
+        {"name": "Fauteuil rotin Djerba", "price": 420},
+        {"name": "Tapis en jute", "price": 199},
+        {"name": "Lampe design", "price": 1250},
+    ]
 
 
 def test_match_requires_exact_name_and_price():

@@ -1,4 +1,5 @@
 """Notifications par e-mail (section 4.5). En développement, les e-mails s'affichent dans la console."""
+
 import logging
 
 from django.conf import settings
@@ -19,11 +20,19 @@ def url(path: str) -> str:
 
 
 def verify_email(to, link):
-    _send(to, "Confirmez votre adresse e-mail", f"Bienvenue sur SmartDeco !\n\nConfirmez votre adresse en ouvrant ce lien :\n{link}\n\nLe lien est valable 48 heures.")
+    _send(
+        to,
+        "Confirmez votre adresse e-mail",
+        f"Bienvenue sur SmartDeco !\n\nConfirmez votre adresse en ouvrant ce lien :\n{link}\n\nLe lien est valable 48 heures.",
+    )
 
 
 def reset_password(to, link):
-    _send(to, "Réinitialisation du mot de passe", f"Pour choisir un nouveau mot de passe, ouvrez ce lien (valable 1 heure) :\n{link}\n\nSi vous n'êtes pas à l'origine de cette demande, ignorez ce message.")
+    _send(
+        to,
+        "Réinitialisation du mot de passe",
+        f"Pour choisir un nouveau mot de passe, ouvrez ce lien (valable 1 heure) :\n{link}\n\nSi vous n'êtes pas à l'origine de cette demande, ignorez ce message.",
+    )
 
 
 def draft_ready(to, project_id, name):
@@ -35,7 +44,9 @@ def architect_assigned(to, name):
 
 
 def proposal_sent(to, project_id, name):
-    _send(to, f"Nouvelle proposition pour « {name} »", f"Votre architecte vous a envoyé une proposition :\n{url(f'/projets/{project_id}/')}")
+    _send(
+        to, f"Nouvelle proposition pour « {name} »", f"Votre architecte vous a envoyé une proposition :\n{url(f'/projets/{project_id}/')}"
+    )
 
 
 def client_responded(to, name, label):

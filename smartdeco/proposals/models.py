@@ -33,6 +33,9 @@ class Proposal(models.Model):
         ordering = ["-version"]
         unique_together = [("project", "version")]
 
+    def __str__(self):
+        return f"{self.project} — v{self.version}"
+
     @property
     def total(self):
         return sum(i.product.price * i.quantity for i in self.items.all())
@@ -58,6 +61,9 @@ class ProposalItem(models.Model):
         db_table = "proposal_items"
         ordering = ["id"]
 
+    def __str__(self):
+        return f"{self.quantity} × {self.product}"
+
     @property
     def subtotal(self):
         return self.product.price * self.quantity
@@ -75,6 +81,9 @@ class ProposalComment(models.Model):
         db_table = "proposal_comments"
         ordering = ["created_at"]
 
+    def __str__(self):
+        return f"{self.author} : {self.content[:40]}"
+
 
 class ShoppingItem(models.Model):
     """Table 12 — liste d'achat du projet."""
@@ -88,6 +97,9 @@ class ShoppingItem(models.Model):
         db_table = "shopping_items"
         unique_together = [("project", "product")]
         ordering = ["id"]
+
+    def __str__(self):
+        return f"{self.quantity} × {self.product}"
 
     @property
     def subtotal(self):

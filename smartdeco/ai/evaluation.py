@@ -1,4 +1,5 @@
 """Métriques de recherche d'information pour l'axe de recherche 2 (précision top-k, mAP) et classement."""
+
 from __future__ import annotations
 
 from collections.abc import Sequence
@@ -44,7 +45,8 @@ def evaluate(name: str, query_vecs: dict[str, np.ndarray], item_vecs: np.ndarray
         p5.append(precision_at_k(ranked, relevant, 5))
         p10.append(precision_at_k(ranked, relevant, 10))
     return {
-        "model": name, "queries": len(runs),
+        "model": name,
+        "queries": len(runs),
         "precision_at_5": round(float(np.mean(p5)), 4) if p5 else 0.0,
         "precision_at_10": round(float(np.mean(p10)), 4) if p10 else 0.0,
         "map": round(mean_average_precision(runs), 4),

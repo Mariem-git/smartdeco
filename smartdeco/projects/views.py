@@ -62,7 +62,11 @@ def project_detail(request, pk):
     project = load_project(user, pk, "read", include_deleted=user.is_client)
     if user.is_architect:
         return redirect("architect:project", pk=pk)
-    proposals = list(project.proposals.select_related("architect", "image").prefetch_related("items__product__category", "comments__author").order_by("-version"))
+    proposals = list(
+        project.proposals.select_related("architect", "image")
+        .prefetch_related("items__product__category", "comments__author")
+        .order_by("-version")
+    )
     images = list(project.images.all())
     shopping = services.shopping_list(user, pk) if project.shopping_items.exists() else None
     running = project.jobs.filter(status__in=["QUEUED", "RUNNING"]).first()
@@ -73,16 +77,31 @@ def project_detail(request, pk):
         after = next((i for i in recolored if i.id == proposals[0].image_id), None)
     if after is None and recolored:
         after = recolored[-1]
-    swatches = [c["hex"] for c in project.palette_colors] + [h for h in NAMED_COLORS.values() if h not in [c["hex"] for c in project.palette_colors]][:14]
-    return render(request, "projects/detail.html", {
-        "after": after, "swatches": swatches, "render_enabled": get_ai_settings()["render_enabled"],
-        "p": project, "proposals": proposals, "current": proposals[0] if proposals else None, "images": images,
-        "original": next((i for i in reversed(images) if i.type == "ORIGINAL"), None),
-        "recolored": recolored, "shopping": shopping, "running": running,
-        "architects": list_architects() if user.is_client and project.mode == Project.Mode.AI_ONLY else [],
-        "rooms": ROOM_TYPES, "styles": Style.objects.all(), "can_edit": user.is_client and project.user_id == user.id,
-        "last_job": project.jobs.first(),
-    })
+    swatches = [c["hex"] for c in project.palette_colors] + [
+        h for h in NAMED_COLORS.values() if h not in [c["hex"] for c in project.palette_colors]
+    ][:14]
+    return render(
+        request,
+        "projects/detail.html",
+        {
+            "after": after,
+            "swatches": swatches,
+            "render_enabled": get_ai_settings()["render_enabled"],
+            "p": project,
+            "proposals": proposals,
+            "current": proposals[0] if proposals else None,
+            "images": images,
+            "original": next((i for i in reversed(images) if i.type == "ORIGINAL"), None),
+            "recolored": recolored,
+            "shopping": shopping,
+            "running": running,
+            "architects": list_architects() if user.is_client and project.mode == Project.Mode.AI_ONLY else [],
+            "rooms": ROOM_TYPES,
+            "styles": Style.objects.all(),
+            "can_edit": user.is_client and project.user_id == user.id,
+            "last_job": project.jobs.first(),
+        },
+    )
 
 
 @role_required("CLIENT")

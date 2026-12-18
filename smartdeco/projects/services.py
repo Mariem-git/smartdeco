@@ -1,4 +1,5 @@
 """Projets : création, liste, corbeille, photos, brouillon IA (file Celery), recoloration, liste d'achat."""
+
 from __future__ import annotations
 
 import hashlib
@@ -9,6 +10,7 @@ from datetime import timedelta
 from django.db import transaction
 from django.db.models import Count
 from django.utils import timezone
+from django.utils.translation import gettext as _
 
 from smartdeco.ai import services as ai
 from smartdeco.ai import storage
@@ -17,7 +19,6 @@ from smartdeco.core.errors import BadRequest, Conflict, Forbidden, NotFound
 from smartdeco.core.runtime import consume_quota, get_ai_settings
 
 from .models import GenerationJob, Image, Project
-from django.utils.translation import gettext as _
 
 TRASH_DAYS = 30
 PARAM_FIELDS = ["name", "room_type", "budget", "wishes", "style", "surface", "keep_furniture", "liked_colors", "avoid_colors"]
@@ -114,12 +115,28 @@ def duplicate_project(user, project_id) -> Project:
     p = load_project(user, project_id, "write")
     with transaction.atomic():
         copy = Project.objects.create(
-            user=user, name=f"{p.name} (copie)", room_type=p.room_type, budget=p.budget, wishes=p.wishes, style=p.style,
-            surface=p.surface, keep_furniture=p.keep_furniture, liked_colors=p.liked_colors, avoid_colors=p.avoid_colors,
+            user=user,
+            name=f"{p.name} (copie)",
+            room_type=p.room_type,
+            budget=p.budget,
+            wishes=p.wishes,
+            style=p.style,
+            surface=p.surface,
+            keep_furniture=p.keep_furniture,
+            liked_colors=p.liked_colors,
+            avoid_colors=p.avoid_colors,
             status=Project.Status.DRAFT_READY,
         )
         for img in p.images.filter(type=Image.Type.ORIGINAL):
-            Image.objects.create(project=copy, file=img.file, type=img.type, version=img.version, width=img.width, height=img.height, meta={"hash": img.meta.get("hash")})
+            Image.objects.create(
+                project=copy,
+                file=img.file,
+                type=img.type,
+                version=img.version,
+                width=img.width,
+                height=img.height,
+                meta={"hash": img.meta.get("hash")},
+            )
     return copy
 
 
@@ -141,11 +158,15 @@ def upload_image(user, project_id, raw: bytes) -> Image:
     digest = hashlib.sha256(data).hexdigest()
     key = storage.write_bytes(f"projects/{project.id}/original/{digest[:16]}.webp", data)
     version = project.images.filter(type=Image.Type.ORIGINAL).count() + 1
-    return Image.objects.create(project=project, file=key, type=Image.Type.ORIGINAL, version=version, width=w, height=h, meta={"hash": digest})
+    return Image.objects.create(
+        project=project, file=key, type=Image.Type.ORIGINAL, version=version, width=w, height=h, meta={"hash": digest}
+    )
 
 
 def draft_cache_key(p: Project, image_hash: str | None) -> str:
-    payload = json.dumps([image_hash, p.budget, p.style, p.room_type, p.wishes, p.liked_colors, p.avoid_colors, p.keep_furniture], ensure_ascii=False)
+    payload = json.dumps(
+        [image_hash, p.budget, p.style, p.room_type, p.wishes, p.liked_colors, p.avoid_colors, p.keep_furniture], ensure_ascii=False
+    )
     return hashlib.sha256(payload.encode()).hexdigest()
 
 
@@ -161,7 +182,12 @@ def start_draft(user, project_id) -> GenerationJob:
         return running
     consume_quota("draft", str(user.id), get_ai_settings()["drafts_per_day"])
     last = project.images.filter(type=Image.Type.ORIGINAL).order_by("-version").first()
-    job = GenerationJob.objects.create(project=project, type=GenerationJob.Type.DRAFT, cache_key=draft_cache_key(project, last.meta.get("hash") if last else None), step="En file d'attente")
+    job = GenerationJob.objects.create(
+        project=project,
+        type=GenerationJob.Type.DRAFT,
+        cache_key=draft_cache_key(project, last.meta.get("hash") if last else None),
+        step="En file d'attente",
+    )
     Project.objects.filter(pk=project.pk).update(status=Project.Status.DRAFTING)
     transaction.on_commit(lambda: run_job.delay(job.id))
     return job
@@ -235,8 +261,16 @@ def recolor_image(user, image_id, targets: list[dict]) -> Image:
         raise BadRequest(_("Zone non détectée sur cette photo"))
     version = project.images.filter(type=Image.Type.RECOLORED).count() + 1
     out = ai.recolor(source.file, f"projects/{project.id}/recolored/v{version}-{int(time.time() * 1000)}.webp", pairs)
-    return Image.objects.create(project=project, file=out["output_key"], type=Image.Type.RECOLORED, version=version, parent=source,
-                                width=out["width"], height=out["height"], meta={"masks": masks, "targets": targets})
+    return Image.objects.create(
+        project=project,
+        file=out["output_key"],
+        type=Image.Type.RECOLORED,
+        version=version,
+        parent=source,
+        width=out["width"],
+        height=out["height"],
+        meta={"masks": masks, "targets": targets},
+    )
 
 
 def delete_image(user, image_id):
@@ -265,14 +299,22 @@ def shopping_list(user, project_id) -> dict:
     rows = []
     for it in items:
         base = Product.objects.filter(category_id=it.product.category_id, active=True, stock__gt=0).exclude(pk=it.product_id)
-        rows.append({
-            "item": it,
-            "subtotal": it.subtotal,
-            "cheaper": base.filter(price__lt=it.product.price).order_by("-price").first(),
-            "premium": base.filter(price__gt=it.product.price).order_by("price").first(),
-        })
+        rows.append(
+            {
+                "item": it,
+                "subtotal": it.subtotal,
+                "cheaper": base.filter(price__lt=it.product.price).order_by("-price").first(),
+                "premium": base.filter(price__gt=it.product.price).order_by("price").first(),
+            }
+        )
     total = sum(r["subtotal"] for r in rows)
-    return {"items": rows, "total": total, "budget": project.budget, "remaining": project.budget - total, "frozen": any(i.frozen for i in items)}
+    return {
+        "items": rows,
+        "total": total,
+        "budget": project.budget,
+        "remaining": project.budget - total,
+        "frozen": any(i.frozen for i in items),
+    }
 
 
 def add_to_shopping_list(user, project_id, product_id, quantity: int = 1, replace_product_id=None):
@@ -311,4 +353,6 @@ def remove_from_shopping_list(user, project_id, product_id):
 
 
 def style_counts(since):
-    return list(Project.objects.filter(created_at__gte=since).exclude(style="").values("style").annotate(count=Count("id")).order_by("-count")[:8])
+    return list(
+        Project.objects.filter(created_at__gte=since).exclude(style="").values("style").annotate(count=Count("id")).order_by("-count")[:8]
+    )

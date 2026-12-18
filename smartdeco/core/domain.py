@@ -3,6 +3,7 @@ Règles métier pures (sans base de données), testées unitairement :
 sélection sous budget, contrôle automatique, machine à états, couleurs,
 calculs des indicateurs (5.7, 11.2) et extraction pour l'évaluation RAG (12.2).
 """
+
 from __future__ import annotations
 
 import math
@@ -36,7 +37,13 @@ def check_proposal(budget: int, surface_m2: float | None, items: list[dict]) -> 
     if not items:
         alerts.append({"level": "error", "code": "empty", "message": "La proposition ne contient aucun produit."})
     if total > budget:
-        alerts.append({"level": "error", "code": "budget", "message": f"Le total ({total} DT) dépasse le budget ({budget} DT) de {total - budget} DT."})
+        alerts.append(
+            {
+                "level": "error",
+                "code": "budget",
+                "message": f"Le total ({total} DT) dépasse le budget ({budget} DT) de {total - budget} DT.",
+            }
+        )
     if surface_m2 and surface_m2 > 0:
         room_cm2 = surface_m2 * 10_000
         room_side = math.sqrt(room_cm2)
@@ -46,10 +53,18 @@ def check_proposal(budget: int, surface_m2: float | None, items: list[dict]) -> 
             footprint += w * d * i["quantity"]
             longest = max(w, d)
             if longest > room_side * 1.4:
-                alerts.append({"level": "error", "code": "dimension", "message": f"« {i['name']} » ({longest} cm) est trop grand pour la pièce."})
+                alerts.append(
+                    {"level": "error", "code": "dimension", "message": f"« {i['name']} » ({longest} cm) est trop grand pour la pièce."}
+                )
         ratio_ = footprint / room_cm2
         if ratio_ > MAX_FOOTPRINT_RATIO:
-            alerts.append({"level": "warning", "code": "footprint", "message": f"Le mobilier occupe environ {round(ratio_ * 100)} % du sol (au-delà de {round(MAX_FOOTPRINT_RATIO * 100)} %)."})
+            alerts.append(
+                {
+                    "level": "warning",
+                    "code": "footprint",
+                    "message": f"Le mobilier occupe environ {round(ratio_ * 100)} % du sol (au-delà de {round(MAX_FOOTPRINT_RATIO * 100)} %).",
+                }
+            )
     return {"ok": not any(a["level"] == "error" for a in alerts), "total": total, "remaining": budget - total, "alerts": alerts}
 
 
@@ -72,11 +87,30 @@ def can_transition(src: str, dst: str) -> bool:
 # ---------------------------------------------------------------- couleurs
 
 NAMED_COLORS = {
-    "blanc": "#F5F3EF", "blanc cassé": "#EFE9DF", "beige": "#D9C7A7", "sable": "#CDB891", "taupe": "#8B7D6B",
-    "gris": "#9A9A9A", "gris clair": "#C9C9C7", "anthracite": "#3E4043", "noir": "#1E1E1E", "bois": "#A47148",
-    "terracotta": "#C46A4A", "rouge": "#B23A3A", "rose": "#D9A5A0", "orange": "#D9822B", "jaune": "#E3C35A",
-    "moutarde": "#C9A227", "vert": "#6B8E5A", "sauge": "#9CAF88", "vert olive": "#7A7A45", "bleu": "#4A6FA5",
-    "bleu nuit": "#1F2E4A", "turquoise": "#3FA7A3", "violet": "#7D5BA6", "marron": "#6B4A33",
+    "blanc": "#F5F3EF",
+    "blanc cassé": "#EFE9DF",
+    "beige": "#D9C7A7",
+    "sable": "#CDB891",
+    "taupe": "#8B7D6B",
+    "gris": "#9A9A9A",
+    "gris clair": "#C9C9C7",
+    "anthracite": "#3E4043",
+    "noir": "#1E1E1E",
+    "bois": "#A47148",
+    "terracotta": "#C46A4A",
+    "rouge": "#B23A3A",
+    "rose": "#D9A5A0",
+    "orange": "#D9822B",
+    "jaune": "#E3C35A",
+    "moutarde": "#C9A227",
+    "vert": "#6B8E5A",
+    "sauge": "#9CAF88",
+    "vert olive": "#7A7A45",
+    "bleu": "#4A6FA5",
+    "bleu nuit": "#1F2E4A",
+    "turquoise": "#3FA7A3",
+    "violet": "#7D5BA6",
+    "marron": "#6B4A33",
 }
 HEX_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
 

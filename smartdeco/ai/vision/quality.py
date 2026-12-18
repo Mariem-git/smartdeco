@@ -1,4 +1,5 @@
 """Score de qualité de la photo (netteté, exposition, résolution), entre 0 et 1."""
+
 from __future__ import annotations
 
 import cv2

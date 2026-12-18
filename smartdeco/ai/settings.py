@@ -1,4 +1,5 @@
 """Accès aux réglages IA de Django (settings.AI)."""
+
 from django.conf import settings
 
 

@@ -1,4 +1,5 @@
 """Comptes : inscription, vérification d'e-mail, mot de passe oublié, Google, profil, administration des comptes."""
+
 from __future__ import annotations
 
 from urllib.parse import urlencode
@@ -10,12 +11,12 @@ from django.core import signing
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.urls import reverse
+from django.utils.translation import gettext as _
 
 from smartdeco.core import mail
 from smartdeco.core.errors import BadRequest, Conflict, Forbidden, NotFound
 
 from .models import ArchitectProfile, User
-from django.utils.translation import gettext as _
 
 VERIFY_SALT, RESET_SALT = "smartdeco.verify", "smartdeco.reset"
 
@@ -27,8 +28,16 @@ def _check_password(password: str, user=None):
         raise BadRequest(_(" ").join(exc.messages)) from exc
 
 
-def register(name: str, email: str, password: str, role: str = "CLIENT", city: str = "", photo_consent: bool = False,
-             bio: str = "", specialties: list[str] | None = None) -> User:
+def register(
+    name: str,
+    email: str,
+    password: str,
+    role: str = "CLIENT",
+    city: str = "",
+    photo_consent: bool = False,
+    bio: str = "",
+    specialties: list[str] | None = None,
+) -> User:
     """Inscription d'un client ou d'un architecte (l'architecte doit ensuite être validé par l'admin)."""
     email = (email or "").strip().lower()
     name = (name or "").strip()
@@ -41,7 +50,9 @@ def register(name: str, email: str, password: str, role: str = "CLIENT", city: s
     _check_password(password)
     status = User.Status.PENDING if settings.EMAIL_VERIFICATION else User.Status.ACTIVE
     with transaction.atomic():
-        user = User.objects.create_user(email, password, name=name[:120], role=role, city=city[:80], status=status, photo_consent=photo_consent)
+        user = User.objects.create_user(
+            email, password, name=name[:120], role=role, city=city[:80], status=status, photo_consent=photo_consent
+        )
         if role == "ARCHITECT":
             ArchitectProfile.objects.create(user=user, bio=bio, specialties=specialties or [], city=city, validated=False)
     if settings.EMAIL_VERIFICATION:
@@ -103,25 +114,44 @@ def reset_password(token: str, password: str) -> User:
 def google_auth_url(state: str, redirect_uri: str) -> str:
     if not settings.GOOGLE_CLIENT_ID:
         raise BadRequest(_("Connexion Google non configurée"))
-    q = {"client_id": settings.GOOGLE_CLIENT_ID, "redirect_uri": redirect_uri, "response_type": "code", "scope": "openid email profile", "state": state, "prompt": "select_account"}
+    q = {
+        "client_id": settings.GOOGLE_CLIENT_ID,
+        "redirect_uri": redirect_uri,
+        "response_type": "code",
+        "scope": "openid email profile",
+        "state": state,
+        "prompt": "select_account",
+    }
     return "https://accounts.google.com/o/oauth2/v2/auth?" + urlencode(q)
 
 
 def login_with_google(code: str, redirect_uri: str) -> User:
     if not settings.GOOGLE_CLIENT_ID:
         raise BadRequest(_("Connexion Google non configurée"))
-    tok = httpx.post("https://oauth2.googleapis.com/token", data={
-        "code": code, "client_id": settings.GOOGLE_CLIENT_ID, "client_secret": settings.GOOGLE_CLIENT_SECRET,
-        "redirect_uri": redirect_uri, "grant_type": "authorization_code"}, timeout=15)
+    tok = httpx.post(
+        "https://oauth2.googleapis.com/token",
+        data={
+            "code": code,
+            "client_id": settings.GOOGLE_CLIENT_ID,
+            "client_secret": settings.GOOGLE_CLIENT_SECRET,
+            "redirect_uri": redirect_uri,
+            "grant_type": "authorization_code",
+        },
+        timeout=15,
+    )
     if tok.status_code != 200:
         raise BadRequest(_("Échec de la connexion Google"))
-    info = httpx.get("https://openidconnect.googleapis.com/v1/userinfo", headers={"authorization": f"Bearer {tok.json()['access_token']}"}, timeout=15).json()
+    info = httpx.get(
+        "https://openidconnect.googleapis.com/v1/userinfo", headers={"authorization": f"Bearer {tok.json()['access_token']}"}, timeout=15
+    ).json()
     if not info.get("email_verified"):
         raise BadRequest(_("Adresse Google non vérifiée"))
     email = info["email"].lower()
     user = User.objects.filter(google_id=info["sub"]).first() or User.objects.filter(email=email).first()
     if not user:
-        user = User.objects.create_user(email, None, name=info.get("name") or email.split("@")[0], google_id=info["sub"], status=User.Status.ACTIVE)
+        user = User.objects.create_user(
+            email, None, name=info.get("name") or email.split("@")[0], google_id=info["sub"], status=User.Status.ACTIVE
+        )
     elif not user.google_id:
         user.google_id = info["sub"]
         if user.status == User.Status.PENDING:

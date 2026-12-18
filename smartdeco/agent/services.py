@@ -1,4 +1,5 @@
 """Agent conseiller (section 5) : conversation, boucle d'appels d'outils, contrôle des citations, historique."""
+
 from __future__ import annotations
 
 import hashlib
@@ -7,6 +8,7 @@ import json
 from django.conf import settings
 from django.db import transaction
 from django.db.models import Count, Q
+from django.utils.translation import gettext as _
 
 from smartdeco.ai import llm, storage
 from smartdeco.catalog.models import Product
@@ -17,7 +19,6 @@ from smartdeco.projects.services import upload_image
 from .models import Conversation, Message, initial_state
 from .prompt import extract_citation_ids, is_clarifying_question, render_citations, system_prompt
 from .tools import TOOL_DEFS, VISITOR_TOOLS, run_tool
-from django.utils.translation import gettext as _
 
 MAX_TOOL_ROUNDS = 6
 HISTORY_LIMIT = 40
@@ -53,18 +54,32 @@ def open_conversation(user, visitor_id, project_id=None) -> Conversation:
         from smartdeco.core.access import load_project
 
         load_project(user, project_id, "write")
-    return Conversation.objects.create(user=user, visitor_id="" if user else visitor_id, project_id=project_id if user else None, state=initial_state())
+    return Conversation.objects.create(
+        user=user, visitor_id="" if user else visitor_id, project_id=project_id if user else None, state=initial_state()
+    )
 
 
 def list_conversations(user):
-    convs = (Conversation.objects.filter(user=user).select_related("project")
-             .annotate(n=Count("messages", filter=Q(messages__role__in=["CLIENT", "AGENT"]) & ~Q(messages__content=""))).order_by("-created_at"))
+    convs = (
+        Conversation.objects.filter(user=user)
+        .select_related("project")
+        .annotate(n=Count("messages", filter=Q(messages__role__in=["CLIENT", "AGENT"]) & ~Q(messages__content="")))
+        .order_by("-created_at")
+    )
     out = []
     for c in convs:
         first = c.messages.filter(role=Message.Role.CLIENT).order_by("created_at").first()
-        out.append({"id": c.id, "created_at": c.created_at, "status": c.status, "project": c.project,
-                    "title": first.content.split("\n")[0][:80] if first else "Nouvelle conversation", "message_count": c.n,
-                    "rating": (c.state or {}).get("rating")})
+        out.append(
+            {
+                "id": c.id,
+                "created_at": c.created_at,
+                "status": c.status,
+                "project": c.project,
+                "title": first.content.split("\n")[0][:80] if first else "Nouvelle conversation",
+                "message_count": c.n,
+                "rating": (c.state or {}).get("rating"),
+            }
+        )
     return out
 
 
@@ -84,7 +99,13 @@ def history(user, visitor_id, conv_id) -> dict:
 
 
 def message_dict(m: Message) -> dict:
-    return {"id": m.id, "role": m.role, "content": m.content, "created_at": m.created_at.isoformat(), "products": (m.tool_call or {}).get("cited", [])}
+    return {
+        "id": m.id,
+        "role": m.role,
+        "content": m.content,
+        "created_at": m.created_at.isoformat(),
+        "products": (m.tool_call or {}).get("cited", []),
+    }
 
 
 def delete_conversation(user, visitor_id, conv_id):
@@ -148,24 +169,41 @@ def run_agent(user, conv: Conversation, state: dict, project_id) -> dict:
     final = ""
     for _round in range(MAX_TOOL_ROUNDS):
         recent = list(conv.messages.order_by("-created_at", "-id")[:HISTORY_LIMIT])[::-1]
-        messages = [{"role": "system", "content": system_prompt(is_visitor=user is None, state=state, project_id=project_id,
-                                                                  profile=user, extra=s["agent_system_prompt"], rag=rag)}, *_llm_history(recent)]
+        messages = [
+            {
+                "role": "system",
+                "content": system_prompt(
+                    is_visitor=user is None, state=state, project_id=project_id, profile=user, extra=s["agent_system_prompt"], rag=rag
+                ),
+            },
+            *_llm_history(recent),
+        ]
         res = llm.chat(messages, tools=tools, model=s["llm_model"])
         if not res["tool_calls"]:
             final = res["content"] or ""
             break
-        Message.objects.create(conversation=conv, role=Message.Role.AGENT, content="", tool_call={"calls": res["tool_calls"], "raw": res["content"]})
+        Message.objects.create(
+            conversation=conv, role=Message.Role.AGENT, content="", tool_call={"calls": res["tool_calls"], "raw": res["content"]}
+        )
         for call in res["tool_calls"]:
             fname = call["function"]["name"]
             try:
-                outcome = run_tool(fname, call["function"].get("arguments") or "{}", {"user": user, "conversation": conv, "project_id": project_id, "state": state})
+                outcome = run_tool(
+                    fname,
+                    call["function"].get("arguments") or "{}",
+                    {"user": user, "conversation": conv, "project_id": project_id, "state": state},
+                )
                 result = outcome["result"]
                 if outcome.get("project_id"):
                     project_id = outcome["project_id"]
             except Exception as exc:  # noqa: BLE001 — l'erreur est rendue au modèle, qui peut se corriger
                 result = {"error": getattr(exc, "message", None) or str(exc) or "Échec de l'outil"}
-            Message.objects.create(conversation=conv, role=Message.Role.TOOL, content=json.dumps(result, ensure_ascii=False, default=str),
-                                   tool_call={"id": call.get("id"), "name": fname, "arguments": call["function"].get("arguments")})
+            Message.objects.create(
+                conversation=conv,
+                role=Message.Role.TOOL,
+                content=json.dumps(result, ensure_ascii=False, default=str),
+                tool_call={"id": call.get("id"), "name": fname, "arguments": call["function"].get("arguments")},
+            )
 
     if not final:
         final = "Je n'ai pas pu terminer cette étape. Pouvez-vous reformuler votre demande ?"
@@ -173,7 +211,10 @@ def run_agent(user, conv: Conversation, state: dict, project_id) -> dict:
     # Contrôle avant affichage : seuls les produits renvoyés par search_catalog sont cités, avec les données de la base.
     if rag:
         ids = [i for i in extract_citation_ids(final) if i.isdigit()]
-        products = {str(p.id): {"id": p.id, "name": p.name, "price": p.price, "buy_url": p.buy_url} for p in Product.objects.filter(id__in=ids, active=True)}
+        products = {
+            str(p.id): {"id": p.id, "name": p.name, "price": p.price, "buy_url": p.buy_url}
+            for p in Product.objects.filter(id__in=ids, active=True)
+        }
         rendered = render_citations(final, set(state.get("cited_product_ids", [])), products)
     else:
         rendered = {"text": final, "cited": [], "rejected": 0}
@@ -182,8 +223,12 @@ def run_agent(user, conv: Conversation, state: dict, project_id) -> dict:
         state["questions_asked"] = state.get("questions_asked", 0) + 1
 
     with transaction.atomic():
-        msg = Message.objects.create(conversation=conv, role=Message.Role.AGENT, content=rendered["text"],
-                                     tool_call={"raw": final, "cited": rendered["cited"], "rejected_citations": rendered["rejected"]})
+        msg = Message.objects.create(
+            conversation=conv,
+            role=Message.Role.AGENT,
+            content=rendered["text"],
+            tool_call={"raw": final, "cited": rendered["cited"], "rejected_citations": rendered["rejected"]},
+        )
         fresh = Conversation.objects.select_for_update().get(pk=conv.pk)
         fresh.state = state
         if project_id:
