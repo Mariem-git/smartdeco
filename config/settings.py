@@ -34,6 +34,11 @@ if not SECRET_KEY:
     raise RuntimeError("SECRET_KEY doit être défini (voir .env.example)")
 ALLOWED_HOSTS = [h.strip() for h in env("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",") if h.strip()]
 CSRF_TRUSTED_ORIGINS = [o.strip() for o in env("CSRF_TRUSTED_ORIGINS", "").split(",") if o.strip()]
+# Adresses locales toujours acceptées : un Codespace ouvert dans VS Code (ou un proxy) peut servir le site
+# sur http://localhost:8000 tout en signalant HTTPS à Django, ce qui faisait échouer la vérification CSRF.
+CSRF_TRUSTED_ORIGINS += [
+    f"{scheme}://{host}{port}" for scheme in ("http", "https") for host in ("localhost", "127.0.0.1") for port in ("", ":8000")
+]
 APP_URL = env("APP_URL", "http://localhost:8000")
 
 INSTALLED_APPS = [
