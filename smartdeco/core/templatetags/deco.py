@@ -1,4 +1,7 @@
 from django import template
+from django.utils.safestring import mark_safe
+
+from smartdeco.catalog.illustrations import product_svg
 
 register = template.Library()
 
@@ -41,3 +44,9 @@ def unit(value, u):
     if value is None:
         return "—"
     return f"{value}{' ' if u in ('s', '%') else ''}{u}" if u else f"{value}"
+
+
+@register.simple_tag
+def product_illustration(p):
+    """Dessin du produit (catégorie + couleur) quand le fournisseur n'a pas fourni de photo."""
+    return mark_safe(product_svg(p.category.name if p.category_id else "", p.color_hex or "", p.name))

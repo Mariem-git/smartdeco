@@ -1,6 +1,6 @@
-{% load i18n %}<div class="card product">
-  <a class="thumb" href="{% url 'catalog:detail' p.id %}" {% if not p.image %}style="background:{{ p.color_hex|default:'#efe4d2' }}"{% endif %}>
-    {% if p.image %}<img src="{{ p.image }}" alt="{{ p.name }}" loading="lazy">{% else %}<span>{{ p.category.name|first }}</span>{% endif %}
+{% load i18n deco %}<div class="card product">
+  <a class="thumb" href="{% url 'catalog:detail' p.id %}" >
+    {% if p.image %}<img src="{{ p.image }}" alt="{{ p.name }}" loading="lazy">{% else %}{% product_illustration p %}{% endif %}
   </a>
   <div class="body">
     <span class="small muted">{{ p.category.name }}</span>

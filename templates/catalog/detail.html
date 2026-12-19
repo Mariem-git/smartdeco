@@ -1,10 +1,10 @@
-{% extends "base.html" %}{% load i18n %}
+{% extends "base.html" %}{% load i18n deco %}
 {% block title %}{{ p.name }}{% endblock %}
 {% block content %}
 <p><a href="{% url 'catalog:list' %}">← {% trans "Catalogue" %}</a></p>
 <div class="grid g2">
-  <div class="card product" style="padding:0"><div class="thumb" {% if not p.image %}style="background:{{ p.color_hex|default:'#efe4d2' }};aspect-ratio:4/3"{% endif %}>
-    {% if p.image %}<img src="{{ p.image }}" alt="{{ p.name }}">{% else %}<span>{{ p.category.name|first }}</span>{% endif %}</div></div>
+  <div class="card product" style="padding:0;align-self:start"><div class="thumb" style="aspect-ratio:4/3">
+    {% if p.image %}<img src="{{ p.image }}" alt="{{ p.name }}">{% else %}{% product_illustration p %}{% endif %}</div></div>
   <div class="card stack">
     <span class="muted">{{ p.category.name }}</span>
     <h1>{{ p.name }}</h1>
