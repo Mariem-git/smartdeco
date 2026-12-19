@@ -216,7 +216,7 @@ AI = {
     "DEVICE": env("AI_DEVICE", "auto"),
     "LLM_BASE_URL": env("LLM_BASE_URL", "https://api.groq.com/openai/v1"),
     "LLM_API_KEY": env("LLM_API_KEY", ""),
-    "LLM_MODEL": env("LLM_MODEL", "llama-3.3-70b-versatile"),
+    "LLM_MODEL": env("LLM_MODEL", "openai/gpt-oss-120b"),
     "RENDER_API_URL": env("RENDER_API_URL", ""),
     "RENDER_API_KEY": env("RENDER_API_KEY", ""),
     "QUOTA_DRAFTS_PER_DAY": int(env("QUOTA_DRAFTS_PER_DAY", "10")),

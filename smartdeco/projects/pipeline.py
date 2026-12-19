@@ -149,7 +149,7 @@ def write_note(name, room, style, budget, palette, products, keep) -> str:
         res = llm.chat(
             model=get_ai_settings()["llm_model"],
             temperature=0.5,
-            max_tokens=400,
+            max_tokens=1500,
             messages=[
                 {
                     "role": "system",

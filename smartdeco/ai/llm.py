@@ -11,13 +11,17 @@ from .settings import ai_setting
 
 
 def chat(
-    messages: list[dict], tools: list[dict] | None = None, model: str | None = None, temperature: float = 0.3, max_tokens: int = 800
+    messages: list[dict], tools: list[dict] | None = None, model: str | None = None, temperature: float = 0.3, max_tokens: int = 2000
 ) -> dict:
     base = ai_setting("LLM_BASE_URL").rstrip("/")
     key = ai_setting("LLM_API_KEY")
     if not key and "localhost" not in base and "127.0.0.1" not in base:
         raise ServiceUnavailable(_("Aucun modèle de langage configuré (LLM_API_KEY)"))
-    payload = {"model": model or ai_setting("LLM_MODEL"), "messages": messages, "temperature": temperature, "max_tokens": max_tokens}
+    model_id = model or ai_setting("LLM_MODEL")
+    payload = {"model": model_id, "messages": messages, "temperature": temperature, "max_tokens": max_tokens}
+    if "gpt-oss" in model_id:
+        # Modèle qui raisonne avant de répondre : le raisonnement compte dans max_tokens, on le garde court.
+        payload["reasoning_effort"] = "low"
     if tools:
         payload.update(tools=tools, tool_choice="auto")
     try:
